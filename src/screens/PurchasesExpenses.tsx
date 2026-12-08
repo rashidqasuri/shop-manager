@@ -128,12 +128,12 @@ export function ExpensesScreen() {
 }
 
 export function ExpenseSheet() {
-  const { s, set, flash } = useShop();
+  const { s, set, flash, who } = useShop();
   const d = s.draft, amt = Number(d.amt) || 0;
   const upd = (p: Partial<typeof d>) => set(st => ({ draft: { ...st.draft, ...p } }));
   const save = () => {
     if (!amt) return;
-    set(st => ({ sheet: false, expenses: [...st.expenses, { time: now(), cat: d.cat, note: d.note.trim() || d.cat, amt, drawer: d.drawer }] }));
+    set(st => ({ sheet: false, expenses: [...st.expenses, { time: now(), cat: d.cat, note: d.note.trim() || d.cat, amt, drawer: d.drawer, by: who }] }));
     flash('Expense added · ' + fmt(amt));
   };
   return (

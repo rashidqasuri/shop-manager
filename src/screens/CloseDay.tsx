@@ -1,6 +1,7 @@
 import { DENOMS, REASONS, digits, fmt, now, pt, today, useShop, type Digital } from '../state';
 import { BackHeader, Footer, Icon, sel } from '../ui';
 import { AlertPill, drawerRows, useAlerts } from './Home';
+import { buildReport, shareReport } from './Report';
 
 const OK = { bg: 'var(--color-accent-2-200)', fg: 'var(--color-accent-2-900)' };
 const OFF = { bg: 'var(--color-accent-200)', fg: 'var(--color-accent-900)' };
@@ -104,14 +105,17 @@ export function Close2() {
 }
 
 export function Close3() {
-  const { s, c, set, go } = useShop();
+  const { s, c, set, go, who } = useShop();
   const vr = c.variance, digVar = c.digVar, off = vr !== 0 || digVar !== 0;
   const v = vr === 0 ? OK : OFF, dv = digVar === 0 ? OK : OFF;
   const keep = Math.min(s.keep, c.counted);
   const needReason = off && !s.reason;
   const confirm = () => {
     if (needReason) return;
-    set({ screen: 'closed', closed: { at: now(), counted: c.counted, expected: c.expected, variance: vr, keep, deposit: c.counted - keep, digVar, reason: off ? s.reason : null } });
+    const at = now(), reason = off ? s.reason : null;
+    const report = buildReport(s, c, who, at, keep, reason);
+    set(st => ({ screen: 'closed', reportId: null, reports: [...st.reports, report].slice(-120),
+      closed: { at, counted: c.counted, expected: c.expected, variance: vr, keep, deposit: c.counted - keep, digVar, reason } }));
   };
 
   return (
@@ -152,8 +156,9 @@ export function Close3() {
 }
 
 export function ClosedScreen() {
-  const { s, c, who, startNewDay } = useShop();
+  const { s, c, who, startNewDay, set, flash } = useShop();
   const cl = s.closed;
+  const report = s.reports[s.reports.length - 1];
   if (!cl) return null;
   const k = (x: number) => Math.round(x / 1000 * 10) / 10 + 'k';
   const summary = [
@@ -171,7 +176,7 @@ export function ClosedScreen() {
       <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'var(--color-accent-2-300)', color: 'var(--color-accent-2-900)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name="check" size={34} /></div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span className="heading" style={{ fontSize: 28, lineHeight: 1.1 }}>Day closed</span>
-        <span className="muted" style={{ fontSize: 14 }}>{today()} · {pt(cl.at)} · by {who}</span>
+        <span className="muted" style={{ fontSize: 14 }}>{today()} · {pt(cl.at)} · by {s.reports[s.reports.length - 1]?.closedBy ?? who}</span>
       </div>
       <div style={{ background: 'var(--color-accent-700)', color: 'var(--color-bg)', borderRadius: 'var(--radius-lg)', padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ fontSize: 13, fontWeight: 600 }}>Take to bank</span>
@@ -185,6 +190,10 @@ export function ClosedScreen() {
           </div>
         ))}
       </div>
+      {report && <>
+        <button className="btn-lg" style={{ flex: 'none' }} onClick={() => set({ screen: 'report', reportId: null })}>View closing report</button>
+        <button className="btn-outline" style={{ flex: 'none', marginTop: -6 }} onClick={() => shareReport(report, flash)}>Share on WhatsApp</button>
+      </>}
       <button className="btn-outline" style={{ flex: 'none' }} onClick={startNewDay}>Start new day</button>
       <span className="muted" style={{ fontSize: 12, textAlign: 'center', marginTop: -8 }}>Clears today's sales and expenses. Opening cash becomes {fmt(cl.keep)}.</span>
     </div>

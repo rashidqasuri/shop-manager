@@ -7,16 +7,30 @@ export type Role = 'Owner' | 'Staff';
 export type HomeLayout = 'standard' | 'drawer' | 'ledger' | 'counter';
 export type Screen =
   | 'home' | 'sell' | 'cart' | 'pay' | 'receipt' | 'purchases' | 'po' | 'expenses'
-  | 'close1' | 'close2' | 'close3' | 'closed' | 'settings' | 'help';
+  | 'close1' | 'close2' | 'close3' | 'closed' | 'settings' | 'help' | 'report' | 'reports';
 
-export interface Item { id: string; name: string; price: number; cat: string; tone: string; ini: string }
-export interface Sale { no: string; time: string; items: number; total: number; method: Method; wallet: Wallet | null }
-export interface Expense { time: string; cat: string; note: string; amt: number; drawer: boolean }
+/** price 0 = ask the price each time. track false = no stock (services). opts = pick one when selling, e.g. a network. */
+export interface Item { id: string; name: string; price: number; cat: string; tone: string; ini: string; track?: boolean; opts?: string }
+export interface SaleLine { name: string; qty: number; price: number }
+export interface Sale { no: string; time: string; items: number; total: number; method: Method; wallet: Wallet | null; lines?: SaleLine[]; by?: string }
+export interface Expense { time: string; cat: string; note: string; amt: number; drawer: boolean; by?: string }
+export interface CartLine { key: string; itemId: string; name: string; price: number; qty: number }
+/** Snapshot saved when a day is closed. */
+export interface Report {
+  id: string; date: string; store: string; closedAt: string; closedBy: string;
+  salesCount: number; salesTotal: number; cash: number; card: number; jazz: number; easy: number;
+  byItem: { name: string; qty: number; amt: number }[]; byPerson: { name: string; count: number; amt: number }[];
+  expenses: { note: string; cat: string; amt: number; drawer: boolean }[]; expTotal: number; cashExp: number;
+  supplierCash: number; supplierBank: number;
+  float: number; expected: number; counted: number; variance: number; reason: string | null;
+  notes: { d: number; n: number }[]; bankGot: number; jazzGot: number; easyGot: number; digVar: number;
+  keep: number; deposit: number;
+}
 export type POLine = [name: string, qty: number, unit: number];
 export interface PO { id: string; supplier: string; date: string; status: 'Ordered' | 'Received' | 'Paid'; lines: POLine[]; total: number; paidVia?: 'Bank' | 'Cash'; paidAt?: string | null }
 export interface Closed { at: string; counted: number; expected: number; variance: number; keep: number; deposit: number; digVar: number; reason: string | null }
 export interface Digital { bank: string; jazz: string; easy: string }
-export interface ItemDraft { id: string | null; name: string; price: string; cat: string; stock: string }
+export interface ItemDraft { id: string | null; name: string; price: string; cat: string; stock: string; track: boolean; opts: string }
 export interface ExpenseDraft { cat: string; amt: string; note: string; drawer: boolean }
 export interface LastSale { no: string; items: number; method: string; totalF: string; tenderedF: string; changeF: string }
 
@@ -25,10 +39,11 @@ interface Persisted {
   storeName: string; items: Item[]; stock: Record<string, number>;
   sales: Sale[]; expenses: Expense[]; pos: PO[]; lastSaleNo: number;
   float: number; closed: Closed | null; role: Role; homeLayout: HomeLayout; ownerName: string; staffName: string;
+  pin: string; reports: Report[];
 }
 /** Screen-level state, reset on launch. */
 interface Ui {
-  screen: Screen; cart: Record<string, number>; cat: string; q: string; method: Method; wallet: Wallet; tendered: number;
+  screen: Screen; cart: CartLine[]; ask: { itemId: string; opt: string; price: string } | null; reportId: string | null; pinSheet: boolean; pinDraft: string; cat: string; q: string; method: Method; wallet: Wallet; tendered: number;
   last: LastSale | null; poOpen: string | null; sheet: boolean; draft: ExpenseDraft;
   counts: Record<number, number>; digital: Digital; reason: string | null; keep: number; toast: string | null;
   floatSheet: boolean; floatDraft: string; itemSheet: boolean; itemDraft: ItemDraft;
@@ -39,7 +54,7 @@ export type State = Persisted & Ui;
 export const fmt = (n: number) => (n < 0 ? '−' : '') + 'Rs ' + Math.abs(Math.round(n)).toLocaleString('en-US');
 export const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 export const TONES = ['var(--color-accent-200)', 'var(--color-accent-2-200)', 'var(--color-neutral-300)', 'var(--color-accent-2-300)', 'var(--color-accent-300)', 'var(--color-neutral-200)'];
-export const mkIni = (n: string) => n.split(/[ ,]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+export const mkIni = (n: string) => n.split(/[^A-Za-z0-9]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 export const DENOMS = [5000, 1000, 500, 100, 50, 20, 10];
 export const EXP_CATS = ['Supplies', 'Staff', 'Transport', 'Utilities', 'Rent', 'Other'];
 export const REASONS = ['Gave extra change', 'Unrecorded expense', 'Counting error', 'Other'];
@@ -47,6 +62,11 @@ export const now = () => { const d = new Date(); return String(d.getHours()).pad
 export const pt = (t: string) => { let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(m).padStart(2, '0') + ' ' + ap; };
 export const today = () => new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
 export const digits = (v: string) => v.replace(/[^0-9]/g, '');
+
+export const dateKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+export const longDate = () => new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', '');
+export const optsOf = (it: Item) => (it.opts || '').split(',').map(x => x.trim()).filter(Boolean);
+export const isTracked = (it: Item) => it.track !== false;
 
 const po = (id: string, supplier: string, date: string, status: PO['status'], lines: POLine[]): PO =>
   ({ id, supplier, date, status, lines, total: sum(lines.map(l => l[1] * l[2])) });
@@ -62,6 +82,25 @@ const SEED_ITEMS: [string, string, number, string, number][] = [
 const seedItems = (): Item[] => SEED_ITEMS.map((r, i) => ({ id: r[0], name: r[1], price: r[2], cat: r[3], tone: TONES[i % TONES.length], ini: mkIni(r[1]) }));
 const seedStock = () => Object.fromEntries(SEED_ITEMS.map(r => [r[0], r[4]]));
 
+/** QASURI STUDIO list (from Shop_Billing.html). Price 0 = ask each time; services don't track stock. */
+const MY_ITEMS: [string, number, string, boolean, string?][] = [
+  ['Photocopy (B/W)', 20, 'Services', false], ['Print (B/W)', 30, 'Services', false], ['Color Print', 100, 'Services', false],
+  ['Passport Photos 6UP', 300, 'Services', false], ['Lamination', 50, 'Services', false], ['Scanning', 50, 'Services', false],
+  ['Biometric Verification', 300, 'Services', false], ['Rubber Stamp', 1500, 'Products', false],
+  ['Mobile Package', 0, 'Products', false, 'Jazz, Ufone, Telenor, Zong'], ['Stationery', 0, 'Products', false],
+  ['Traffic Challan', 0, 'Services', false], ['Others', 0, 'Services', false],
+];
+export const myItems = (): Item[] => MY_ITEMS.map((r, i) => ({ id: 'q' + (i + 1), name: r[0], price: r[1], cat: r[2], track: r[3], opts: r[4], tone: TONES[i % TONES.length], ini: mkIni(r[0]) }));
+
+/** First launch: your shop, your items, no transactions. */
+export function freshData(): Persisted {
+  return {
+    storeName: 'QASURI STUDIO', items: myItems(), stock: {}, sales: [], expenses: [], pos: [], lastSaleNo: 1000,
+    float: 0, closed: null, role: 'Owner', homeLayout: 'standard', ownerName: 'Owner', staffName: 'Staff', pin: '', reports: [],
+  };
+}
+
+/** Practice data (the original design's sample store). */
 export function demoData(): Persisted {
   return {
     storeName: 'Rehmat General Store', items: seedItems(), stock: seedStock(),
@@ -78,22 +117,22 @@ export function demoData(): Persisted {
       po('PO-1041', 'Fresh Valley Dairy', 'Delivered 6 Dec', 'Received', [['Milk pack 1L', 36, 228], ['Eggs, dozen', 15, 330]]),
       { ...po('PO-1039', 'City Wholesale', 'Delivered 3 Dec', 'Paid', [['Detergent 1kg', 20, 365], ['Bath soap', 48, 78]]), paidVia: 'Bank', paidAt: null },
     ],
-    lastSaleNo: 2039, float: 5000, closed: null, role: 'Owner', homeLayout: 'standard', ownerName: 'Imran', staffName: 'Bilal',
+    lastSaleNo: 2039, float: 5000, closed: null, role: 'Owner', homeLayout: 'standard', ownerName: 'Imran', staffName: 'Bilal', pin: '', reports: [],
   };
 }
 
 const freshUi = (): Ui => ({
-  screen: 'home', cart: {}, cat: 'All', q: '', method: 'Cash', wallet: 'JazzCash', tendered: 0, last: null, poOpen: null,
+  screen: 'home', cart: [], ask: null, reportId: null, pinSheet: false, pinDraft: '', cat: 'All', q: '', method: 'Cash', wallet: 'JazzCash', tendered: 0, last: null, poOpen: null,
   sheet: false, draft: { cat: 'Supplies', amt: '', note: '', drawer: true },
   counts: {}, digital: { bank: '', jazz: '', easy: '' }, reason: null, keep: 5000, toast: null,
-  floatSheet: false, floatDraft: '', itemSheet: false, itemDraft: { id: null, name: '', price: '', cat: '', stock: '' },
+  floatSheet: false, floatDraft: '', itemSheet: false, itemDraft: { id: null, name: '', price: '', cat: '', stock: '', track: false, opts: '' },
 });
 
 const LS = 'shopmgr-v2';
-const PERSIST_KEYS: (keyof Persisted)[] = ['storeName', 'items', 'stock', 'sales', 'expenses', 'pos', 'lastSaleNo', 'float', 'closed', 'role', 'homeLayout', 'ownerName', 'staffName'];
+const PERSIST_KEYS: (keyof Persisted)[] = ['storeName', 'items', 'stock', 'sales', 'expenses', 'pos', 'lastSaleNo', 'float', 'closed', 'role', 'homeLayout', 'ownerName', 'staffName', 'pin', 'reports'];
 function load(): Persisted {
-  try { const d = JSON.parse(localStorage.getItem(LS) || 'null'); if (d && Array.isArray(d.items)) return { ...demoData(), ...d }; } catch { /* ignore */ }
-  return demoData();
+  try { const d = JSON.parse(localStorage.getItem(LS) || 'null'); if (d && Array.isArray(d.items)) { const p: Persisted = { ...freshData(), ...d }; if (p.pin) p.role = 'Staff'; return p; } /* with a PIN the app opens in Staff mode */ } catch { /* ignore */ }
+  return freshData();
 }
 
 /* ───────────── derived numbers ───────────── */
@@ -120,7 +159,7 @@ interface Ctx {
   s: State; c: Calc; set: (p: Patch) => void; flash: (m: string) => void;
   go: (screen: Screen) => void; tab: (t: 'home' | 'sell' | 'purchases' | 'expenses' | 'close') => void;
   owner: boolean; who: string;
-  startCount: () => void; resetDemo: () => void; startNewDay: () => void;
+  startCount: () => void; resetDemo: () => void; startNewDay: () => void; startFresh: (useMyItems: boolean) => void;
 }
 const ShopCtx = createContext<Ctx | null>(null);
 
@@ -148,10 +187,20 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       tab: t => set(st => ({ screen: t === 'close' ? (st.closed ? 'closed' : 'close1') : t, sheet: false })),
       // Counting starts from zero; bank & wallet entries start blank.
       startCount: () => set({ screen: 'close2', counts: {}, reason: null, digital: { bank: '', jazz: '', easy: '' } }),
-      resetDemo: () => { set({ ...demoData(), role: s.role, homeLayout: s.homeLayout, cart: {} }); flash('Demo data restored'); },
+      resetDemo: () => { set({ ...demoData(), role: 'Owner', homeLayout: s.homeLayout, cart: [], screen: 'home' }); flash('Practice data loaded'); },
+      // Wipe all transactions (and optionally reset the item list) but keep names, PIN and settings.
+      startFresh: useMyItems => {
+        set(st => ({
+          sales: [], expenses: [], pos: [], closed: null, reports: [], lastSaleNo: 1000, float: 0, cart: [], counts: {}, reason: null,
+          digital: { bank: '', jazz: '', easy: '' }, screen: 'home',
+          ...(useMyItems ? { items: myItems(), stock: {} } : {}),
+          ...(st.storeName === 'Rehmat General Store' ? { storeName: 'QASURI STUDIO', ownerName: 'Owner', staffName: 'Staff' } : {}),
+        }));
+        flash('Fresh start · ready for today');
+      },
       startNewDay: () => {
         const keep = s.closed?.keep ?? s.float;
-        set(st => ({ sales: [], expenses: [], pos: st.pos.filter(o => o.status !== 'Paid'), float: keep, closed: null, counts: {}, reason: null, digital: { bank: '', jazz: '', easy: '' }, screen: 'home' }));
+        set(st => ({ sales: [], expenses: [], pos: st.pos.filter(o => o.status !== 'Paid').map(o => ({ ...o, paidAt: null })), float: keep, closed: null, counts: {}, reason: null, digital: { bank: '', jazz: '', easy: '' }, screen: 'home' }));
         flash('New day started · opening cash ' + fmt(keep));
       },
     };

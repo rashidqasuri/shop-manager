@@ -1,18 +1,67 @@
-import { fmt, now, sum, useShop, type Method, type Wallet } from '../state';
-import { Avatar, BackHeader, Footer, Icon, Title, sel } from '../ui';
+import { digits, fmt, isTracked, now, optsOf, sum, useShop, type CartLine, type Item, type Method, type State, type Wallet } from '../state';
+import { Avatar, BackHeader, Chip, Footer, Icon, Sheet, Title, sel } from '../ui';
+
+/** Most of this item that can still go in the cart (untracked items have no limit). */
+const room = (st: State, itemId: string, except?: string) => {
+  const it = st.items.find(i => i.id === itemId);
+  if (!it || !isTracked(it)) return Infinity;
+  return (st.stock[itemId] ?? 0) - sum(st.cart.filter(l => l.itemId === itemId && l.key !== except).map(l => l.qty));
+};
 
 function useCart() {
   const { s, set } = useShop();
-  const ids = Object.keys(s.cart).filter(k => s.cart[k] > 0 && s.items.some(p => p.id === k));
-  const count = sum(ids.map(k => s.cart[k]));
-  const subtotal = sum(ids.map(k => s.items.find(p => p.id === k)!.price * s.cart[k]));
-  const setQty = (id: string, q: number) => set(st => ({ cart: { ...st.cart, [id]: Math.max(0, Math.min(q, st.stock[id] ?? 0)) } }));
-  return { ids, count, subtotal, setQty };
+  const lines = s.cart.filter(l => l.qty > 0);
+  const count = sum(lines.map(l => l.qty));
+  const subtotal = sum(lines.map(l => l.price * l.qty));
+  const setQty = (key: string, q: number) => set(st => ({
+    cart: st.cart.map(l => l.key === key ? { ...l, qty: Math.max(0, Math.min(q, room(st, l.itemId, key))) } : l).filter(l => l.qty > 0),
+  }));
+  /** Add one of an item at a price; same item + name + price stacks on one line. */
+  const add = (it: Item, name: string, price: number) => set(st => {
+    const key = it.id + '|' + name + '|' + price;
+    if (room(st, it.id) < 1) return {};
+    const ex = st.cart.find(l => l.key === key);
+    const cart: CartLine[] = ex ? st.cart.map(l => l.key === key ? { ...l, qty: l.qty + 1 } : l) : [...st.cart, { key, itemId: it.id, name, price, qty: 1 }];
+    return { cart };
+  });
+  return { lines, count, subtotal, setQty, add };
+}
+
+/** Sheet for items with no fixed price and/or options (e.g. Mobile Package → network). */
+export function AskSheet() {
+  const { s, set, flash } = useShop();
+  const { add } = useCart();
+  const a = s.ask, it = a && s.items.find(i => i.id === a.itemId);
+  if (!a || !it) return null;
+  const opts = optsOf(it), price = Number(a.price) || 0;
+  const ok = price > 0 && (!opts.length || !!a.opt);
+  const upd = (p: Partial<typeof a>) => set(st => ({ ask: st.ask && { ...st.ask, ...p } }));
+  const save = () => { if (!ok) return; const name = opts.length ? it.name + ' - ' + a.opt : it.name; add(it, name, price); set({ ask: null }); flash('Added · ' + name + ' ' + fmt(price)); };
+  return (
+    <Sheet onClose={() => set({ ask: null })}>
+      <span className="heading" style={{ fontSize: 22 }}>{it.name}</span>
+      {opts.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <span style={{ fontSize: 13, fontWeight: 600 }}>Choose</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{opts.map(o => <Chip key={o} on={a.opt === o} onClick={() => upd({ opt: o })}>{o}</Chip>)}</div>
+        </div>
+      )}
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, borderBottom: '2px solid var(--color-accent)', paddingBottom: 6 }}>
+        <span className="heading muted" style={{ fontSize: 24 }}>Rs</span>
+        <input className="bare-input heading" value={a.price} onChange={e => upd({ price: digits(e.target.value) })} onKeyDown={e => e.key === 'Enter' && save()} inputMode="numeric" placeholder="Amount" autoFocus style={{ fontSize: 34 }} />
+      </div>
+      <button className="btn-lg" disabled={!ok} onClick={save}>{opts.length && !a.opt ? 'Choose an option' : 'Add to bill'}</button>
+    </Sheet>
+  );
 }
 
 export function SellScreen() {
   const { s, set, go } = useShop();
-  const { count, subtotal, setQty } = useCart();
+  const { count, subtotal, add } = useCart();
+  const tap = (p: Item) => {
+    if (p.price > 0 && !optsOf(p).length) add(p, p.name, p.price);
+    else set({ ask: { itemId: p.id, opt: '', price: p.price ? String(p.price) : '' } });
+  };
   const ql = s.q.trim().toLowerCase();
   const products = s.items.filter(p => (s.cat === 'All' || p.cat === s.cat) && (!ql || p.name.toLowerCase().includes(ql)));
   const cats = ['All', ...new Set(s.items.map(p => p.cat))];
@@ -22,7 +71,7 @@ export function SellScreen() {
       <div style={{ padding: '10px 20px', display: 'flex', flexDirection: 'column', gap: 12, flex: 'none' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <Title size={26}>New sale</Title>
-          {count > 0 && <button className="link" onClick={() => set({ cart: {} })}>Clear</button>}
+          {count > 0 && <button className="link" onClick={() => set({ cart: [] })}>Clear</button>}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, height: 46, background: 'var(--color-surface)', borderRadius: 999, padding: '0 8px 0 16px' }}>
           <Icon name="search" size={18} color="var(--color-neutral-700)" />
@@ -40,16 +89,20 @@ export function SellScreen() {
         {products.length === 0 && <p className="muted" style={{ fontSize: 14, textAlign: 'center', padding: '24px 0' }}>No products match.</p>}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           {products.map(p => {
-            const st = s.stock[p.id] ?? 0, qty = s.cart[p.id] || 0, low = st <= 5;
+            const tracked = isTracked(p), st = s.stock[p.id] ?? 0, low = st <= 5, out = tracked && st === 0;
+            const qty = sum(s.cart.filter(l => l.itemId === p.id).map(l => l.qty));
             return (
-              <div key={p.id} onClick={() => { if (qty < st) setQty(p.id, qty + 1); }} className="tap press" style={{ position: 'relative', background: 'var(--color-surface)', borderRadius: 24, padding: 10, display: 'flex', flexDirection: 'column', gap: 8, boxShadow: qty > 0 ? '0 0 0 2px var(--color-accent)' : 'none', opacity: st === 0 ? .55 : 1 }}>
+              <div key={p.id} onClick={() => tap(p)} className="tap press" style={{ position: 'relative', background: 'var(--color-surface)', borderRadius: 24, padding: 10, display: 'flex', flexDirection: 'column', gap: 8, boxShadow: qty > 0 ? '0 0 0 2px var(--color-accent)' : 'none', opacity: out ? .55 : 1 }}>
                 <div className="heading" style={{ height: 70, borderRadius: '999px 999px 18px 18px', background: p.tone, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, color: 'var(--color-neutral-800)' }}>{p.ini}</div>
                 <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.25, minHeight: 32 }}>{p.name}</span>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                  <span style={{ fontSize: 14, fontWeight: 700 }}>{fmt(p.price)}</span>
-                  <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 999, background: low ? 'var(--color-accent-100)' : 'var(--color-bg)', color: low ? 'var(--color-accent-800)' : 'var(--color-neutral-700)', whiteSpace: 'nowrap' }}>
-                    {st === 0 ? 'Out' : low ? 'Low · ' + st : st + ' left'}
-                  </span>
+                  <span style={{ fontSize: 14, fontWeight: 700 }}>{p.price > 0 ? fmt(p.price) : 'Any price'}</span>
+                  {tracked && (
+                    <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 999, background: low ? 'var(--color-accent-100)' : 'var(--color-bg)', color: low ? 'var(--color-accent-800)' : 'var(--color-neutral-700)', whiteSpace: 'nowrap' }}>
+                      {st === 0 ? 'Out' : low ? 'Low · ' + st : st + ' left'}
+                    </span>
+                  )}
+                  {!tracked && optsOf(p).length > 0 && <span className="muted" style={{ fontSize: 11, fontWeight: 600 }}>{optsOf(p).length} options</span>}
                 </div>
                 {qty > 0 && <div style={{ position: 'absolute', top: 8, right: 8, minWidth: 28, height: 28, padding: '0 6px', borderRadius: 999, background: 'var(--color-accent)', color: 'var(--color-bg)', display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 700 }}>{qty}</div>}
               </div>
@@ -73,20 +126,20 @@ export function SellScreen() {
 
 export function CartScreen() {
   const { s, set, go } = useShop();
-  const { ids, count, subtotal, setQty } = useCart();
+  const { lines, count, subtotal, setQty } = useCart();
   return (
     <div className="col">
       <BackHeader onBack={() => go('sell')}><Title>Cart</Title></BackHeader>
       <div className="scroll" style={{ padding: '4px 20px 16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-lg)', padding: '4px 16px' }}>
-          {ids.map(k => {
-            const p = s.items.find(x => x.id === k)!, q = s.cart[k];
+          {lines.map(l => {
+            const p = s.items.find(x => x.id === l.itemId), q = l.qty, k = l.key;
             return (
               <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '1px solid var(--color-divider)' }}>
-                <Avatar tone={p.tone}>{p.ini}</Avatar>
+                <Avatar tone={p?.tone ?? 'var(--color-neutral-300)'}>{p?.ini ?? '•'}</Avatar>
                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                  <span style={{ fontSize: 14, fontWeight: 600 }}>{p.name}</span>
-                  <span className="muted" style={{ fontSize: 12 }}>{q} × {fmt(p.price)} = {fmt(q * p.price)}</span>
+                  <span style={{ fontSize: 14, fontWeight: 600 }}>{l.name}</span>
+                  <span className="muted" style={{ fontSize: 12 }}>{q} × {fmt(l.price)} = {fmt(q * l.price)}</span>
                 </div>
                 <div className="stepper" style={{ background: 'var(--color-bg)' }}>
                   <button style={{ width: 36, height: 36 }} aria-label="Less" onClick={() => { setQty(k, q - 1); if (count <= 1) go('sell'); }}>−</button>
@@ -111,8 +164,8 @@ export function CartScreen() {
 }
 
 export function PayScreen() {
-  const { s, set, go } = useShop();
-  const { ids, count, subtotal } = useCart();
+  const { s, set, go, who } = useShop();
+  const { lines, count, subtotal } = useCart();
   const cash = s.method === 'Cash';
 
   const tSet = [...new Set([subtotal, Math.ceil(subtotal / 500) * 500, Math.ceil(subtotal / 1000) * 1000, Math.max(5000, Math.ceil(subtotal / 5000) * 5000)])].slice(0, 4);
@@ -122,10 +175,12 @@ export function PayScreen() {
     if (!count) return;
     const n = s.lastSaleNo + 1, no = String(n);
     const tendered = cash ? Math.max(s.tendered, subtotal) : subtotal;
-    const stock = { ...s.stock }; ids.forEach(k => { stock[k] -= s.cart[k]; });
+    const stock = { ...s.stock };
+    lines.forEach(l => { const it = s.items.find(i => i.id === l.itemId); if (it && isTracked(it)) stock[l.itemId] = (stock[l.itemId] ?? 0) - l.qty; });
     const wallet: Wallet | null = s.method === 'Wallet' ? s.wallet : null;
     set({
-      sales: [...s.sales, { no, time: now(), items: count, total: subtotal, method: s.method, wallet }], lastSaleNo: n, stock, cart: {}, screen: 'receipt',
+      sales: [...s.sales, { no, time: now(), items: count, total: subtotal, method: s.method, wallet, by: who, lines: lines.map(l => ({ name: l.name, qty: l.qty, price: l.price })) }],
+      lastSaleNo: n, stock, cart: [], screen: 'receipt',
       last: { no, items: count, method: wallet ?? s.method, totalF: fmt(subtotal), tenderedF: fmt(tendered), changeF: fmt(tendered - subtotal) },
     });
   };

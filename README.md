@@ -49,6 +49,12 @@ Change `appId` in `capacitor.config.ts` (e.g. `com.yourname.shopmanager`) **befo
 | Close day 1-2-3 + Day closed summary | `src/screens/CloseDay.tsx` |
 | Settings, How to use, item editor | `src/screens/Settings.tsx` |
 
+**Your shop (QASURI STUDIO):** a fresh install starts with the QASURI STUDIO item list from `Shop_Billing.html`. Price 0 means "type the amount at the sale", *options* (e.g. Mobile Package → Jazz/Ufone/Telenor/Zong) are picked at the sale, and services don't track stock. **Settings → Start fresh** wipes all sales, expenses, orders and reports (optionally resets the item list).
+
+**People:** Owner and Staff names, optional Owner PIN (with a PIN the app opens in Staff mode; staff can't change items/settings or pay suppliers). Every sale and expense records who made it.
+
+**Closing report:** saved automatically when the day is closed. It shows sales by payment method, by item and by person, expenses, the cash count with notes, bank and wallet checks, the deposit and the float. Share it as WhatsApp text from *Day closed* or **Settings → Closing reports** (last 120 days are kept).
+
 **Cash logic:** expected = opening cash + cash sales − expenses paid from the drawer − supplier payments made in cash. Variance = counted − expected. Bank and wallet amounts are checked against card, JazzCash and Easypaisa sales. If anything doesn't match, a reason is required before the day can close.
 
 ## Changes from the prototype

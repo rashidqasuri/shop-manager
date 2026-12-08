@@ -2,22 +2,23 @@ import { useEffect } from 'react';
 import { ShopProvider, useShop, type Screen } from './state';
 import { Icon, type IconName } from './ui';
 import { FloatSheet, Home } from './screens/Home';
-import { CartScreen, PayScreen, ReceiptScreen, SellScreen } from './screens/Sell';
+import { AskSheet, CartScreen, PayScreen, ReceiptScreen, SellScreen } from './screens/Sell';
+import { ReportScreen, ReportsList } from './screens/Report';
 import { ExpenseSheet, ExpensesScreen, POScreen, PurchasesScreen } from './screens/PurchasesExpenses';
 import { Close1, Close2, Close3, ClosedScreen } from './screens/CloseDay';
-import { HelpScreen, ItemSheet, SettingsScreen } from './screens/Settings';
+import { HelpScreen, ItemSheet, PinSheet, SettingsScreen } from './screens/Settings';
 
 type Tab = 'home' | 'sell' | 'purchases' | 'expenses' | 'close';
 const TAB_OF: Record<Screen, Tab> = {
   home: 'home', receipt: 'home', settings: 'home', help: 'home', sell: 'sell', cart: 'sell', pay: 'sell',
-  purchases: 'purchases', po: 'purchases', expenses: 'expenses', close1: 'close', close2: 'close', close3: 'close', closed: 'close',
+  purchases: 'purchases', po: 'purchases', expenses: 'expenses', close1: 'close', close2: 'close', close3: 'close', closed: 'close', report: 'close', reports: 'home',
 };
 const NAV: [Tab, string, IconName][] = [['home', 'Home', 'home'], ['sell', 'Sell', 'cart'], ['purchases', 'Purchases', 'truck'], ['expenses', 'Expenses', 'wallet'], ['close', 'Close day', 'banknote']];
 const WITH_NAV: Screen[] = ['home', 'sell', 'purchases', 'expenses', 'close1', 'closed'];
 /** Where the Android back button goes from each screen. */
 const BACK: Partial<Record<Screen, Screen>> = {
   cart: 'sell', pay: 'cart', receipt: 'home', po: 'purchases', settings: 'home', help: 'settings',
-  close2: 'close1', close3: 'close2', sell: 'home', purchases: 'home', expenses: 'home', close1: 'home', closed: 'home',
+  close2: 'close1', close3: 'close2', reports: 'settings', sell: 'home', purchases: 'home', expenses: 'home', close1: 'home', closed: 'home',
 };
 
 function CurrentScreen({ screen }: { screen: Screen }) {
@@ -36,6 +37,8 @@ function CurrentScreen({ screen }: { screen: Screen }) {
     case 'closed': return <ClosedScreen />;
     case 'settings': return <SettingsScreen />;
     case 'help': return <HelpScreen />;
+    case 'report': return <ReportScreen />;
+    case 'reports': return <ReportsList />;
   }
 }
 
@@ -50,8 +53,8 @@ function Shell() {
     const onPop = () => {
       history.pushState(null, '');
       set(st => {
-        if (st.sheet || st.floatSheet || st.itemSheet) return { sheet: false, floatSheet: false, itemSheet: false };
-        const b = BACK[st.screen];
+        if (st.sheet || st.floatSheet || st.itemSheet || st.ask || st.pinSheet) return { sheet: false, floatSheet: false, itemSheet: false, ask: null, pinSheet: false };
+        const b = st.screen === 'report' ? (st.reportId === null && st.closed ? 'closed' : 'reports') : BACK[st.screen];
         return b ? { screen: b } : {};
       });
     };
@@ -66,6 +69,8 @@ function Shell() {
         {s.sheet && <ExpenseSheet />}
         {s.itemSheet && <ItemSheet />}
         {s.floatSheet && <FloatSheet />}
+        {s.ask && <AskSheet />}
+        {s.pinSheet && <PinSheet />}
         {s.toast && <div className="toast" role="status">{s.toast}</div>}
       </div>
       {showNav ? (
