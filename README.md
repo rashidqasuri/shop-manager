@@ -12,16 +12,21 @@ npm run dev        # http://localhost:5173 (use the browser's phone view)
 npm run build      # type-check + production build into dist/
 ```
 
-## Make the Android app
+## Make the Android app (APK)
+
+Needs **Node.js 24+** and **Android Studio** (it includes the Android SDK and Java).
 
 ```bash
-npm i @capacitor/android@6
-npx cap add android          # once; creates android/
-npm run android:sync         # build the web app and copy it into android/
-npm run android:open         # opens Android Studio → Run on a phone, or Build → Generate Signed Bundle
+npx cap add android          # once; creates the android/ folder
+npm run android:sync         # build the web app and copy it into android/ (run after every change)
+npm run android:open         # opens the project in Android Studio
 ```
 
-Change `appId` in `capacitor.config.ts` before you publish. The Play Store steps are in `design/project/App Guide.md` §4.
+In Android Studio, wait for "Gradle sync" to finish, then:
+- **Test APK:** **Build → Build App Bundle(s) / APK(s) → Build APK(s)**. Click **locate** in the popup; the file is `android/app/build/outputs/apk/debug/app-debug.apk`.
+- **Play Store:** **Build → Generate Signed App Bundle / APK** → Android App Bundle → create a keystore and **keep it safe** (you need the same one for every update).
+
+Change `appId` in `capacitor.config.ts` (e.g. `com.yourname.shopmanager`) **before** running `npx cap add android`. Play Store steps are in `design/project/App Guide.md` §4.
 
 ## What's in it
 
