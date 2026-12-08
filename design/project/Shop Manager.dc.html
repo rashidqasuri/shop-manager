@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="organic.css">
+<style>body{margin:0;background:var(--color-neutral-200);font-family:var(--font-body);color:var(--color-text)}a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-800)}input{font-family:inherit}*::-webkit-scrollbar{display:none}.dv-turn{padding:40px 44px 32px;scroll-margin-top:16px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:var(--color-text);color:var(--color-bg);border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 var(--font-body);color:var(--color-text)}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:10px;scroll-margin-top:16px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:var(--color-text);border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 12px/1.3 var(--font-body);color:var(--color-neutral-700)}.dv-opt:target .dv-oid{background:var(--color-accent);color:#fff}.dv-next{margin:28px 0 0;font:12px/1.5 var(--font-body);color:var(--color-neutral-700)}</style>
+</helmet>
+<section class="dv-turn" id="t1">
+  <div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Rehmat General Store — Android, PKR, Organic system</span></div>
+  <p style="margin:0 0 28px;max-width:640px;font-size:13px;line-height:1.5;color:var(--color-neutral-700);text-wrap:pretty"><a class="dv-oid" href="#1a">1a</a> is the working prototype: sell, purchases, expenses and the end-of-day cash count. <a class="dv-oid" href="#1b">1b</a>–<a class="dv-oid" href="#1d">1d</a> are alternate home screens wired to the same live data. Make a sale or add an expense in 1a and they all update. Role (Owner/Staff), opening float and the pre-filled count are in Tweaks.</p>
+  <div class="dv-opts">
+
+    <div class="dv-opt" id="1a">
+      <div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Interactive prototype: try Close → count → review</div>
+      <div style="width:380px;height:820px;border:10px solid var(--color-neutral-900);border-radius:46px;background:var(--color-bg);position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-lg)">
+        <div style="height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:13px;font-weight:600;position:relative">
+          <span>{{ clock }}</span>
+          <div style="position:absolute;left:50%;top:11px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--color-neutral-900)"></div>
+          <div style="display:flex;align-items:center;gap:6px"><span>4G</span><div style="width:20px;height:10px;border:1.5px solid currentColor;border-radius:3px;padding:1px;box-sizing:border-box"><div style="width:70%;height:100%;background:currentColor;border-radius:1px"></div></div></div>
+        </div>
+
+        <div style="flex:1;min-height:0;display:flex;flex-direction:column;position:relative">
+
+          <sc-if value="{{ is.home }}" hint-placeholder-val="{{ true }}">
+            <div style="flex:1;min-height:0;overflow-y:auto;padding:10px 20px 90px;display:flex;flex-direction:column;gap:14px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+                <div style="display:flex;flex-direction:column;gap:2px">
+                  <span style="font-size:13px;color:var(--color-neutral-700)">{{ greeting }}</span>
+                  <span style="font-family:var(--font-heading);font-size:24px;line-height:1.1">{{ storeName }}</span>
+                </div>
+                <button onClick="{{ go.settings }}" aria-label="Settings" style="width:44px;height:44px;flex:none;border:none;border-radius:50%;background:var(--color-surface);color:var(--color-text);display:grid;place-items:center;cursor:pointer" style-hover="background:var(--color-neutral-300)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+              </div>
+
+              <sc-if value="{{ canEditFloat }}" hint-placeholder-val="{{ true }}">
+                <div onClick="{{ openFloat }}" style="cursor:pointer;align-self:flex-start;display:flex;align-items:center;gap:8px;height:36px;padding:0 6px 0 14px;border-radius:999px;background:var(--color-surface);font-size:13px" style-hover="background:var(--color-neutral-300)">
+                  <span style="color:var(--color-neutral-700)">Opening cash</span><span style="font-weight:700">{{ floatF }}</span>
+                  <span style="height:26px;padding:0 10px;border-radius:999px;background:var(--color-bg);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--color-accent-700)">Edit</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{ isClosed }}" hint-placeholder-val="{{ false }}">
+                <div onClick="{{ tab.close }}" style="cursor:pointer;background:var(--color-accent-2-200);color:var(--color-accent-2-900);border-radius:999px;padding:10px 16px;font-size:13px;font-weight:600;display:flex;justify-content:space-between"><span>Day closed at {{ closedAt }}</span><span>View →</span></div>
+              </sc-if>
+
+              <div style="background:var(--color-accent-700);color:var(--color-bg);border-radius:var(--radius-lg);padding:20px 20px 16px;display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:600">Sales today</span><span style="font-size:12px;padding:3px 10px;border-radius:999px;background:var(--color-accent-800)">{{ salesCount }} sales</span></div>
+                <span style="font-family:var(--font-heading);font-size:40px;line-height:1">{{ c.salesTotalF }}</span>
+                <div style="display:flex;align-items:flex-end;gap:6px;height:64px">
+                  <sc-for list="{{ bars }}" as="b" hint-placeholder-count="9">
+                    <div style="flex:1;height:{{ b.h }};background:var(--color-bg);opacity:{{ b.op }};border-radius:6px;transition:height .4s"></div>
+                  </sc-for>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:-6px">
+                  <sc-for list="{{ bars }}" as="b" hint-placeholder-count="9">
+                    <span style="flex:1;text-align:center;font-size:10px">{{ b.label }}</span>
+                  </sc-for>
+                </div>
+                <div style="display:flex;gap:14px;font-size:12px;padding-top:4px;border-top:1px solid var(--color-accent-600)"><span>Cash {{ c.cashSalesF }}</span><span>Card {{ c.cardSalesF }}</span><span>Wallet {{ c.walletSalesF }}</span></div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div onClick="{{ tab.close }}" style="cursor:pointer;background:var(--color-accent-2-200);color:var(--color-accent-2-900);border-radius:var(--radius-lg);padding:16px;display:flex;flex-direction:column;gap:4px" style-hover="background:var(--color-accent-2-300)">
+                  <span style="font-size:12px;font-weight:600">Cash in drawer</span>
+                  <span style="font-family:var(--font-heading);font-size:22px">{{ c.expectedF }}</span>
+                  <span style="font-size:11px">expected right now</span>
+                </div>
+                <div onClick="{{ tab.expenses }}" style="cursor:pointer;background:var(--color-surface);border-radius:var(--radius-lg);padding:16px;display:flex;flex-direction:column;gap:4px" style-hover="background:var(--color-neutral-300)">
+                  <span style="font-size:12px;font-weight:600">Expenses today</span>
+                  <span style="font-family:var(--font-heading);font-size:22px">{{ c.allExpF }}</span>
+                  <span style="font-size:11px;color:var(--color-neutral-700)">{{ expCount }} entries</span>
+                </div>
+              </div>
+
+              <sc-for list="{{ alerts }}" as="a" hint-placeholder-count="2">
+                <div onClick="{{ a.go }}" style="cursor:pointer;background:var(--color-accent-100);color:var(--color-accent-800);border-radius:999px;padding:11px 16px;display:flex;align-items:center;gap:10px" style-hover="background:var(--color-accent-200)">
+                  <div style="width:8px;height:8px;border-radius:50%;background:var(--color-accent);flex:none"></div>
+                  <span style="flex:1;font-size:13px;font-weight:600">{{ a.text }}</span>
+                  <span style="font-size:13px">{{ a.amt }}</span>
+                </div>
+              </sc-for>
+
+              <sc-if value="{{ notClosed }}" hint-placeholder-val="{{ true }}">
+                <div style="background:var(--color-surface);border-radius:var(--radius-lg);padding:16px 14px 16px 18px;display:flex;align-items:center;gap:12px">
+                  <div style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-family:var(--font-heading);font-size:17px">End of day</span><span style="font-size:13px;color:var(--color-neutral-700);line-height:1.35">Count the drawer and close today's books.</span></div>
+                  <button onClick="{{ tab.close }}" style="flex:none;height:42px;padding:0 18px;border:1px solid var(--color-divider);border-radius:999px;background:transparent;font-family:var(--font-heading);font-size:14px;color:var(--color-text);cursor:pointer" style-hover="background:var(--color-neutral-300)">Close day</button>
+                </div>
+              </sc-if>
+
+              <div style="display:flex;flex-direction:column">
+                <span style="font-family:var(--font-heading);font-size:17px;padding:4px 0 6px">Recent sales</span>
+                <sc-for list="{{ recent }}" as="r" hint-placeholder-count="4">
+                  <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--color-divider)">
+                    <div style="flex:1;display:flex;flex-direction:column;gap:1px">
+                      <span style="font-size:14px;font-weight:600">#{{ r.no }}</span>
+                      <span style="font-size:12px;color:var(--color-neutral-700)">{{ r.timeP }} · {{ r.items }} items · {{ r.method }}</span>
+                    </div>
+                    <span style="font-size:15px;font-weight:700;font-variant-numeric:tabular-nums">{{ r.totalF }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <button onClick="{{ tab.sell }}" style="position:absolute;right:18px;bottom:16px;height:56px;padding:0 22px;border:none;border-radius:999px;background:var(--color-accent);color:var(--color-bg);font-family:var(--font-heading);font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-md);cursor:pointer" style-hover="background:var(--color-accent-600)" style-active="background:var(--color-accent-700)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>New sale</button>
+          </sc-if>
+
+          <sc-if value="{{ is.sell }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+              <div style="padding:10px 20px 10px;display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between">
+                  <span style="font-family:var(--font-heading);font-size:26px">New sale</span>
+                  <sc-if value="{{ hasCart }}" hint-placeholder-val="{{ false }}"><span onClick="{{ clearCart }}" style="font-size:14px;font-weight:600;color:var(--color-accent-700);cursor:pointer">Clear</span></sc-if>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;height:46px;background:var(--color-surface);border-radius:999px;padding:0 8px 0 16px">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-neutral-700)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                  <input value="{{ q }}" onChange="{{ onQuery }}" placeholder="Search products" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:15px;color:var(--color-text)">
+                  <div style="width:34px;height:34px;border-radius:50%;background:var(--color-bg);display:grid;place-items:center;color:var(--color-text)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M8 7v10"></path><path d="M12 7v10"></path><path d="M17 7v10"></path></svg></div>
+                </div>
+                <div style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px">
+                  <sc-for list="{{ cats }}" as="k" hint-placeholder-count="5">
+                    <span onClick="{{ k.pick }}" style="flex:none;cursor:pointer;height:34px;padding:0 14px;display:flex;align-items:center;border-radius:999px;font-size:13px;font-weight:600;background:{{ k.bg }};color:{{ k.fg }}">{{ k.label }}</span>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="flex:1;min-height:0;overflow-y:auto;padding:4px 20px 16px">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                  <sc-for list="{{ products }}" as="p" hint-placeholder-count="6">
+                    <div onClick="{{ p.add }}" style="cursor:pointer;user-select:none;position:relative;background:var(--color-surface);border-radius:24px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:{{ p.ring }}" style-active="transform:scale(.97)">
+                      <div style="height:70px;border-radius:999px 999px 18px 18px;background:{{ p.tone }};display:flex;align-items:center;justify-content:center;font-family:var(--font-heading);font-size:20px;color:var(--color-neutral-800)">{{ p.ini }}</div>
+                      <span style="font-size:13px;font-weight:600;line-height:1.25;min-height:32px">{{ p.name }}</span>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+                        <span style="font-size:14px;font-weight:700">{{ p.priceF }}</span>
+                        <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:{{ p.stockBg }};color:{{ p.stockFg }}">{{ p.stockLabel }}</span>
+                      </div>
+                      <sc-if value="{{ p.inCart }}" hint-placeholder-val="{{ false }}">
+                        <div style="position:absolute;top:8px;right:8px;min-width:28px;height:28px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--color-accent);color:var(--color-bg);display:grid;place-items:center;font-size:13px;font-weight:700">{{ p.qty }}</div>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <sc-if value="{{ hasCart }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:8px 14px 10px;flex:none">
+                  <div onClick="{{ go.cart }}" style="cursor:pointer;height:56px;border-radius:999px;background:var(--color-neutral-900);color:var(--color-bg);display:flex;align-items:center;padding:0 6px 0 20px;gap:12px;box-shadow:var(--shadow-md)">
+                    <span style="font-size:14px;flex:1">{{ cartCount }} items</span>
+                    <span style="font-size:16px;font-weight:700">{{ subtotalF }}</span>
+                    <span style="height:44px;padding:0 18px;border-radius:999px;background:var(--color-accent);display:flex;align-items:center;font-family:var(--font-heading);font-size:14px">Review</span>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.cart }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+              <div style="display:flex;align-items:center;gap:6px;padding:6px 12px 6px">
+                <button onClick="{{ go.sell }}" style="width:44px;height:44px;border:none;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--color-text)" style-hover="background:var(--color-surface)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+                <span style="font-family:var(--font-heading);font-size:22px">Cart</span>
+              </div>
+              <div style="flex:1;min-height:0;overflow-y:auto;padding:4px 20px 16px;display:flex;flex-direction:column;gap:16px">
+                <div style="background:var(--color-surface);border-radius:var(--radius-lg);padding:4px 16px">
+                  <sc-for list="{{ lines }}" as="l" hint-placeholder-count="3">
+                    <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--color-divider)">
+                      <div style="width:40px;height:40px;border-radius:50%;background:{{ l.tone }};display:grid;place-items:center;font-family:var(--font-heading);font-size:13px;color:var(--color-neutral-800);flex:none">{{ l.ini }}</div>
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px">
+                        <span style="font-size:14px;font-weight:600">{{ l.name }}</span>
+                        <span style="font-size:12px;color:var(--color-neutral-700)">{{ l.lineF }}</span>
+                      </div>
+                      <div style="display:flex;align-items:center;background:var(--color-bg);border-radius:999px">
+                        <button onClick="{{ l.dec }}" style="width:36px;height:36px;border:none;background:transparent;font-size:18px;cursor:pointer;color:var(--color-text);border-radius:50%">−</button>
+                        <span style="font-size:14px;font-weight:700;min-width:18px;text-align:center">{{ l.qty }}</span>
+                        <button onClick="{{ l.inc }}" style="width:36px;height:36px;border:none;background:transparent;font-size:18px;cursor:pointer;color:var(--color-text);border-radius:50%">+</button>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;padding:0 4px">
+                  <div style="display:flex;justify-content:space-between"><span style="color:var(--color-neutral-700)">Items</span><span>{{ cartCount }}</span></div>
+                  <div style="display:flex;justify-content:space-between"><span style="color:var(--color-neutral-700)">GST</span><span>Included</span></div>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:10px;border-top:1px solid var(--color-divider)"><span style="font-family:var(--font-heading);font-size:18px">Total</span><span style="font-family:var(--font-heading);font-size:22px">{{ subtotalF }}</span></div>
+                </div>
+              </div>
+              <div style="padding:8px 16px 12px;flex:none">
+                <button onClick="{{ toPay }}" style="width:100%;height:56px;border:none;border-radius:999px;background:var(--color-accent);color:var(--color-bg);font-family:var(--font-heading);font-size:17px;cursor:pointer" style-hover="background:var(--color-accent-600)">Take payment</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.pay }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+              <div style="display:flex;align-items:center;gap:6px;padding:6px 12px 6px">
+                <button onClick="{{ go.cart }}" style="width:44px;height:44px;border:none;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--color-text)" style-hover="background:var(--color-surface)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+                <span style="font-family:var(--font-heading);font-size:22px">Payment</span>
+              </div>
+              <div style="flex:1;min-height:0;overflow-y:auto;padding:8px 20px 16px;display:flex;flex-direction:column;gap:22px">
+                <div style="display:flex;flex-direction:column;gap:2px">
+                  <span style="font-size:13px;color:var(--color-neutral-700)">Amount due</span>
+                  <span style="font-family:var(--font-heading);font-size:44px;line-height:1.1">{{ subtotalF }}</span>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--color-surface);border-radius:999px;padding:5px">
+                  <sc-for list="{{ methods }}" as="m" hint-placeholder-count="3">
+                    <span onClick="{{ m.pick }}" style="cursor:pointer;height:42px;border-radius:999px;display:grid;place-items:center;font-size:14px;font-weight:600;background:{{ m.bg }};color:{{ m.fg }}">{{ m.label }}</span>
+                  </sc-for>
+                </div>
+                <sc-if value="{{ isCash }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    <span style="font-size:13px;font-weight:600">Cash received</span>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                      <sc-for list="{{ tenders }}" as="t" hint-placeholder-count="4">
+                        <span onClick="{{ t.pick }}" style="cursor:pointer;height:48px;border-radius:999px;display:grid;place-items:center;font-size:15px;font-weight:600;background:{{ t.bg }};color:{{ t.fg }};border:1px solid {{ t.bd }}">{{ t.label }}</span>
+                      </sc-for>
+                    </div>
+                    <div style="margin-top:6px;background:var(--color-accent-2-200);color:var(--color-accent-2-900);border-radius:var(--radius-lg);padding:16px 20px;display:flex;justify-content:space-between;align-items:baseline">
+                      <span style="font-size:14px;font-weight:600">Change to return</span>
+                      <span style="font-family:var(--font-heading);font-size:26px">{{ changeF }}</span>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ isWallet }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    <span style="font-size:13px;font-weight:600">Which wallet?</span>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                      <sc-for list="{{ wallets }}" as="w" hint-placeholder-count="2">
+                        <span onClick="{{ w.pick }}" style="cursor:pointer;height:52px;border-radius:999px;display:grid;place-items:center;font-size:15px;font-weight:700;background:{{ w.bg }};color:{{ w.fg }};border:1px solid {{ w.bd }}">{{ w.label }}</span>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ notCash }}" hint-placeholder-val="{{ false }}">
+                  <div style="background:var(--color-surface);border-radius:var(--radius-lg);padding:18px 20px;font-size:14px;line-height:1.45;color:var(--color-neutral-800)">{{ methodHint }}</div>
+                </sc-if>
+              </div>
+              <div style="padding:8px 16px 12px;flex:none">
+                <button onClick="{{ completeSale }}" style="width:100%;height:56px;border:none;border-radius:999px;background:var(--color-accent);color:var(--color-bg);font-family:var(--font-heading);font-size:17px;cursor:pointer" style-hover="background:var(--color-accent-600)">Complete sale</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.receipt }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;flex-direction:column;padding:40px 24px 16px;gap:22px">
+              <div style="width:96px;height:96px;border-radius:50%;background:var(--color-accent-2-300);color:var(--color-accent-2-900);display:grid;place-items:center"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-family:var(--font-heading);font-size:32px;line-height:1.1">Sale complete</span>
+                <span style="font-size:14px;color:var(--color-neutral-700)">#{{ last.no }} · {{ last.items }} items · {{ last.method }}</span>
+              </div>
+              <div style="background:var(--color-surface);border-radius:var(--radius-lg);padding:18px 20px;display:flex;flex-direction:column;gap:10px;font-size:14px">
+                <div style="display:flex;justify-content:space-between"><span style="color:var(--color-neutral-700)">Total</span><span style="font-weight:700">{{ last.totalF }}</span></div>
+                <div style="display:flex;justify-content:space-between"><span style="color:var(--color-neutral-700)">Received</span><span>{{ last.tenderedF }}</span></div>
+                <div style="display:flex;justify-content:space-between"><span style="color:var(--color-neutral-700)">Change</span><span>{{ last.changeF }}</span></div>
+              </div>
+              <div style="flex:1"></div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <button onClick="{{ tab.sell }}" style="height:56px;border:none;border-radius:999px;background:var(--color-accent);color:var(--color-bg);font-family:var(--font-heading);font-size:17px;cursor:pointer" style-hover="background:var(--color-accent-600)">Next sale</button>
+                <button onClick="{{ tab.home }}" style="height:52px;border:1px solid var(--color-divider);border-radius:999px;background:transparent;color:var(--color-text);font-family:var(--font-heading);font-size:15px;cursor:pointer" style-hover="background:var(--color-surface)">Back to home</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.purchases }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;overflow-y:auto;padding:10px 20px 24px;display:flex;flex-direction:column;gap:14px">
+              <span style="font-family:var(--font-heading);font-size:26px">Purchases</span>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div style="background:var(--color-accent-100);color:var(--color-accent-900);border-radius:var(--radius-lg);padding:16px;display:flex;flex-direction:column;gap:4px">
+                  <span style="font-size:12px;font-weight:600">To pay suppliers</span>
+                  <span style="font-family:var(--font-heading);font-size:21px">{{ payablesF }}</span>
+                </div>
+                <div style="background:var(--color-surface);border-radius:var(--radius-lg);padding:16px;display:flex;flex-direction:column;gap:4px">
+                  <span style="font-size:12px;font-weight:600">On order</span>
+                  <span style="font-family:var(--font-heading);font-size:21px">{{ onOrderF }}</span>
+                </div>
+              </div>
+              <span style="font-family:var(--font-heading);font-size:17px;padding-top:6px">Purchase orders</span>
+              <sc-for list="{{ poList }}" as="o" hint-placeholder-count="3">
+                <div onClick="{{ o.open }}" style="cursor:pointer;background:var(--color-surface);border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;gap:10px" style-hover="background:var(--color-neutral-300)">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                    <span style="font-size:15px;font-weight:700">{{ o.supplier }}</span>
+                    <span style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;background:{{ o.tagBg }};color:{{ o.tagFg }}">{{ o.statusLabel }}</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--color-neutral-700)">
+                    <span>{{ o.id }} · {{ o.lineCount }} lines · {{ o.date }}</span>
+                    <span style="font-size:15px;font-weight:700;color:var(--color-text)">{{ o.totalF }}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.po }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+              <div style="display:flex;align-items:center;gap:6px;padding:6px 12px 6px">
+                <button onClick="{{ tab.purchases }}" style="width:44px;height:44px;border:none;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--color-text)" style-hover="background:var(--color-surface)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+                <span style="font-size:14px;color:var(--color-neutral-700)">{{ po.id }}</span>
+              </div>
+              <div style="flex:1;min-height:0;overflow-y:auto;padding:4px 20px 16px;display:flex;flex-direction:column;gap:16px">
+                <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+                  <span style="font-family:var(--font-heading);font-size:26px;line-height:1.1">{{ po.supplier }}</span>
+                  <span style="font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:{{ po.tagBg }};color:{{ po.tagFg }}">{{ po.statusLabel }}</span>
+                </div>
+                <div style="background:var(--color-surface);border-radius:var(--radius-lg);padding:4px 18px">
+                  <sc-for list="{{ po.lines }}" as="pl" hint-placeholder-count="3">
+                    <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--color-divider)">
+                      <div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:600">{{ pl.name }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ pl.qty }} × {{ pl.unitF }}</span></div>
+                      <span style="font-size:14px;font-weight:600">{{ pl.totalF }}</span>
+                    </div>
+                  </sc-for>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;padding:14px 0"><span style="font-family:var(--font-heading);font-size:17px">Total</span><span style="font-family:var(--font-heading);font-size:20px">{{ po.totalF }}</span></div>
+                </div>
+                <sc-if value="{{ po.paidNote }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size:14px;color:var(--color-accent-2-800);font-weight:600">{{ po.paidNote }}</span>
+                </sc-if>
+                <sc-if value="{{ po.staffNote }}" hint-placeholder-val="{{ false }}">
+                  <div style="background:var(--color-accent-100);color:var(--color-accent-800);border-radius:999px;padding:12px 16px;font-size:13px;font-weight:600">Only the owner can pay suppliers.</div>
+                </sc-if>
+              </div>
+              <div style="padding:8px 16px 12px;flex:none;display:flex;flex-direction:column;gap:8px">
+                <sc-if value="{{ po.canReceive }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ po.receive }}" style="width:100%;height:56px;border:none;border-radius:999px;background:var(--color-accent);color:var(--color-bg);font-family:var(--font-heading);font-size:17px;cursor:pointer" style-hover="background:var(--color-accent-600)">Mark as received</button>
+                </sc-if>
+                <sc-if value="{{ po.canPay }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ po.payBank }}" style="width:100%;height:56px;border:none;border-radius:999px;background:var(--color-accent);color:var(--color-bg);font-family:var(--font-heading);font-size:17px;cursor:pointer" style-hover="background:var(--color-accent-600)">Pay by bank transfer</button>
+                  <button onClick="{{ po.payCash }}" disabled="{{ po.cashDisabled }}" style="width:100%;height:52px;border:1px solid var(--color-divider);border-radius:999px;background:transparent;color:var(--color-text);font-family:var(--font-heading);font-size:15px;cursor:pointer;opacity:{{ po.cashOp }}">{{ po.cashLabel }}</button>
+                </sc-if>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.expenses }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;overflow-y:auto;padding:10px 20px 90px;display:flex;flex-direction:column;gap:14px">
+              <span style="font-family:var(--font-heading);font-size:26px">Expenses</span>
+              <div style="background:var(--color-surface);border-radius:var(--radius-lg);padding:18px 20px;display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:13px;font-weight:600">Today</span>
+                <span style="font-family:var(--font-heading);font-size:34px;line-height:1.1">{{ c.allExpF }}</span>
+                <span style="font-size:13px;color:var(--color-neutral-700)">{{ c.cashExpF }} paid from the cash drawer</span>
+              </div>
+              <div style="display:flex;flex-direction:column">
+                <sc-for list="{{ expList }}" as="e" hint-placeholder-count="4">
+                  <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--color-divider)">
+                    <div style="width:40px;height:40px;border-radius:50%;background:{{ e.tone }};display:grid;place-items:center;font-family:var(--font-heading);font-size:14px;color:var(--color-neutral-800);flex:none">{{ e.ini }}</div>
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px">
+                      <span style="font-size:14px;font-weight:600">{{ e.note }}</span>
+                      <span style="font-size:12px;color:var(--color-neutral-700)">{{ e.cat }} · {{ e.timeP }} · {{ e.src }}</span>
+                    </div>
+                    <span style="font-size:15px;font-weight:700">{{ e.amtF }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <button onClick="{{ openSheet }}" style="position:absolute;right:18px;bottom:16px;height:56px;padding:0 22px;border:none;border-radius:999px;background:var(--color-accent);color:var(--color-bg);font-family:var(--font-heading);font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-md);cursor:pointer" style-hover="background:var(--color-accent-600)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Add expense</button>
+          </sc-if>
+
+          <sc-if value="{{ is.close1 }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+              <div style="flex:1;min-height:0;overflow-y:auto;padding:10px 20px 16px;display:flex;flex-direction:column;gap:16px">
+                <div style="display:flex;flex-direction:column;gap:4px">
+                  <span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-700)">Close day · 1 of 3</span>
+                  <span style="font-family:var(--font-heading);font-size:26px;line-height:1.1">What should be in the drawer</span>
+                </div>
+                <div style="background:var(--color-surface);border-radius:var(--radius-lg);padding:6px 18px">
+                  <sc-for list="{{ drawerRows }}" as="d" hint-placeholder-count="4">
+                    <div onClick="{{ d.edit }}" style="cursor:{{ d.cursor }};display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--color-divider);font-size:14px">
+                      <div style="display:flex;flex-direction:column;gap:1px"><span style="font-weight:600">{{ d.label }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ d.sub }}</span></div>
+                      <span style="font-weight:700;color:{{ d.fg }}">{{ d.amtF }}</span>
+                    </div>
+                  </sc-for>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;padding:14px 0"><span style="font-family:var(--font-heading);font-size:17px">Expected cash</span><span style="font-family:var(--font-heading);font-size:24px">{{ c.expectedF }}</span></div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+                  <span style="font-weight:600">Not in the drawer</span>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <span style="padding:6px 12px;border-radius:999px;background:var(--color-neutral-100)">Card {{ c.cardSalesF }}</span>
+                    <span style="padding:6px 12px;border-radius:999px;background:var(--color-neutral-100)">Wallet {{ c.walletSalesF }}</span>
+                    <span style="padding:6px 12px;border-radius:999px;background:var(--color-neutral-100)">Bank expenses {{ bankExpF }}</span>
+                  </div>
+                </div>
+                <sc-for list="{{ alerts }}" as="a" hint-placeholder-count="1">
+                  <div style="background:var(--color-accent-100);color:var(--color-accent-800);border-radius:999px;padding:11px 16px;display:flex;align-items:center;gap:10px">
+                    <div style="width:8px;height:8px;border-radius:50%;background:var(--color-accent);flex:none"></div>
+                    <span style="flex:1;font-size:13px;font-weight:600">{{ a.text }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="padding:8px 16px 12px;flex:none">
+                <button onClick="{{ startCount }}" style="width:100%;height:56px;border:none;border-radius:999px;background:var(--color-accent);color:var(--color-bg);font-family:var(--font-heading);font-size:17px;cursor:pointer" style-hover="background:var(--color-accent-600)">Start counting</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.close2 }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+              <div style="display:flex;align-items:center;gap:6px;padding:6px 12px 2px">
+                <button onClick="{{ go.close1 }}" style="width:44px;height:44px;border:none;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--color-text)" style-hover="background:var(--color-surface)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+                <span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-700)">Close day · 2 of 3</span>
+              </div>
+              <div style="padding:0 20px 10px;display:flex;justify-content:space-between;align-items:baseline">
+                <span style="font-family:var(--font-heading);font-size:26px">Count the cash</span>
+                <span onClick="{{ resetCount }}" style="font-size:13px;font-weight:600;color:var(--color-accent-700);cursor:pointer">Reset</span>
+              </div>
+              <div style="flex:1;min-height:0;overflow-y:auto;padding:0 20px 12px">
+                <sc-for list="{{ denoms }}" as="n" hint-placeholder-count="8">
+                  <div style="display:flex;align-items:center;gap:12px;padding:7px 0">
+                    <div style="width:74px;height:38px;border-radius:{{ n.radius }};background:{{ n.tone }};display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--color-neutral-900);flex:none">{{ n.label }}</div>
+                    <div style="display:flex;align-items:center;background:var(--color-surface);border-radius:999px">
+                      <button onClick="{{ n.dec }}" style="width:40px;height:40px;border:none;background:transparent;font-size:18px;cursor:pointer;color:var(--color-text);border-radius:50%">−</button>
+                      <span style="font-size:15px;font-weight:700;min-width:26px;text-align:center">{{ n.count }}</span>
+                      <button onClick="{{ n.inc }}" style="width:40px;height:40px;border:none;background:transparent;font-size:18px;cursor:pointer;color:var(--color-text);border-radius:50%">+</button>
+                    </div>
+                    <span style="flex:1;text-align:right;font-size:14px;font-weight:600;color:{{ n.lineFg }}">{{ n.lineF }}</span>
+                  </div>
+                </sc-for>
+                <div style="display:flex;flex-direction:column;gap:10px;padding-top:18px">
+                  <div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--font-heading);font-size:18px">Bank &amp; digital wallets</span><span style="font-size:12px;color:var(--color-neutral-700)">Enter what actually arrived today, from your bank app or wallet statement</span></div>
+                  <sc-for list="{{ digitalRows }}" as="dr" hint-placeholder-count="2">
+                    <div style="background:var(--color-surface);border-radius:24px;padding:12px 14px 12px 18px;display:flex;flex-direction:column;gap:8px">
+                      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:14px;font-weight:700">{{ dr.label }}</span><span style="font-size:12px;font-weight:700;color:{{ dr.diffFg }}">{{ dr.diff }}</span></div>
+                      <span style="font-size:12px;color:var(--color-neutral-700);margin-top:-6px">{{ dr.sub }}</span>
+                      <div style="display:flex;align-items:center;gap:6px;height:44px;background:var(--color-bg);border-radius:999px;padding:0 16px"><span style="font-size:14px;font-weight:600;color:var(--color-neutral-700)">Rs</span><input value="{{ dr.val }}" onChange="{{ dr.onChange }}" inputmode="numeric" placeholder="0" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:16px;font-weight:700;color:var(--color-text)"></div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="padding:12px 16px 12px;flex:none;background:var(--color-surface);border-radius:28px 28px 0 0;display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:0 6px">
+                  <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:var(--color-neutral-700)">Counted · expected {{ c.expectedF }}</span><span style="font-family:var(--font-heading);font-size:24px">{{ c.countedF }}</span></div>
+                  <span style="font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:{{ v.bg }};color:{{ v.fg }}">{{ v.label }}</span>
+                </div>
+                <button onClick="{{ go.close3 }}" style="width:100%;height:56px;border:none;border-radius:999px;background:var(--color-accent);color:var(--color-bg);font-family:var(--font-heading);font-size:17px;cursor:pointer" style-hover="background:var(--color-accent-600)">Review</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.close3 }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+              <div style="display:flex;align-items:center;gap:6px;padding:6px 12px 2px">
+                <button onClick="{{ go.close2 }}" style="width:44px;height:44px;border:none;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--color-text)" style-hover="background:var(--color-surface)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+                <span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-700)">Close day · 3 of 3</span>
+              </div>
+              <div style="flex:1;min-height:0;overflow-y:auto;padding:0 20px 16px;display:flex;flex-direction:column;gap:18px">
+                <span style="font-family:var(--font-heading);font-size:26px">Review &amp; close</span>
+                <div style="background:{{ v.bg }};color:{{ v.fg }};border-radius:var(--radius-lg);padding:18px 20px;display:flex;flex-direction:column;gap:4px">
+                  <span style="font-size:13px;font-weight:600">{{ v.title }}</span>
+                  <span style="font-family:var(--font-heading);font-size:32px;line-height:1.1">{{ v.amtF }}</span>
+                  <span style="font-size:13px">Counted {{ c.countedF }} vs expected {{ c.expectedF }}</span>
+                </div>
+                <div style="background:{{ dv.bg }};color:{{ dv.fg }};border-radius:999px;padding:12px 18px;display:flex;justify-content:space-between;font-size:14px;font-weight:700"><span>Bank &amp; wallets</span><span>{{ dv.label }}</span></div>
+                <sc-if value="{{ v.off }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <span style="font-size:13px;font-weight:600">What happened? <span style="font-weight:400;color:var(--color-neutral-700)">Required</span></span>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px">
+                      <sc-for list="{{ reasons }}" as="r" hint-placeholder-count="4">
+                        <span onClick="{{ r.pick }}" style="cursor:pointer;height:38px;padding:0 14px;border-radius:999px;display:flex;align-items:center;font-size:13px;font-weight:600;background:{{ r.bg }};color:{{ r.fg }};border:1px solid {{ r.bd }}">{{ r.label }}</span>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-if>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <span style="font-size:13px;font-weight:600">Leave as float for tomorrow</span>
+                  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--color-surface);border-radius:999px;padding:5px">
+                    <sc-for list="{{ floats }}" as="f" hint-placeholder-count="3">
+                      <span onClick="{{ f.pick }}" style="cursor:pointer;height:40px;border-radius:999px;display:grid;place-items:center;font-size:14px;font-weight:600;background:{{ f.bg }};color:{{ f.fg }}">{{ f.label }}</span>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="background:var(--color-surface);border-radius:var(--radius-lg);padding:16px 20px;display:flex;justify-content:space-between;align-items:baseline">
+                  <span style="font-size:14px;font-weight:600">Take to bank</span>
+                  <span style="font-family:var(--font-heading);font-size:24px">{{ depositF }}</span>
+                </div>
+              </div>
+              <div style="padding:8px 16px 12px;flex:none">
+                <button onClick="{{ confirmClose }}" disabled="{{ closeDisabled }}" style="width:100%;height:56px;border:none;border-radius:999px;background:var(--color-accent);color:var(--color-bg);font-family:var(--font-heading);font-size:17px;cursor:pointer;opacity:{{ closeOp }}">{{ closeLabel }}</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.closed }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:16px">
+              <div style="width:72px;height:72px;border-radius:50%;background:var(--color-accent-2-300);color:var(--color-accent-2-900);display:grid;place-items:center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></div>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <span style="font-family:var(--font-heading);font-size:28px;line-height:1.1">Day closed</span>
+                <span style="font-size:14px;color:var(--color-neutral-700)">Mon 7 Dec · {{ closedAt }} · by {{ who }}</span>
+              </div>
+              <div style="background:var(--color-accent-700);color:var(--color-bg);border-radius:var(--radius-lg);padding:18px 20px;display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:13px;font-weight:600">Take to bank</span>
+                <span style="font-family:var(--font-heading);font-size:34px;line-height:1.1">{{ closedDepositF }}</span>
+                <span style="font-size:13px">{{ closedKeepF }} left in drawer as float</span>
+              </div>
+              <div style="background:var(--color-surface);border-radius:var(--radius-lg);padding:6px 18px">
+                <sc-for list="{{ summary }}" as="sm" hint-placeholder-count="6">
+                  <div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--color-divider);font-size:14px">
+                    <span style="color:var(--color-neutral-700)">{{ sm.label }}</span><span style="font-weight:700;color:{{ sm.fg }}">{{ sm.val }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;inset:0;background:color-mix(in srgb,var(--color-neutral-900) 45%,transparent);display:flex;flex-direction:column;justify-content:flex-end;z-index:5">
+              <div onClick="{{ closeSheet }}" style="flex:1"></div>
+              <div style="background:var(--color-bg);border-radius:32px 32px 0 0;padding:10px 20px 18px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow-lg)">
+                <div style="width:36px;height:4px;border-radius:2px;background:var(--color-neutral-400);align-self:center"></div>
+                <span style="font-family:var(--font-heading);font-size:22px">Add expense</span>
+                <div style="display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--color-accent);padding-bottom:6px">
+                  <span style="font-family:var(--font-heading);font-size:24px;color:var(--color-neutral-700)">Rs</span>
+                  <input value="{{ draft.amt }}" onChange="{{ onAmt }}" inputmode="numeric" placeholder="0" autofocus="{{ true }}" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:var(--font-heading);font-size:34px;color:var(--color-text)">
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <sc-for list="{{ expCats }}" as="x" hint-placeholder-count="6">
+                    <span onClick="{{ x.pick }}" style="cursor:pointer;height:36px;padding:0 14px;border-radius:999px;display:flex;align-items:center;font-size:13px;font-weight:600;background:{{ x.bg }};color:{{ x.fg }}">{{ x.label }}</span>
+                  </sc-for>
+                </div>
+                <input value="{{ draft.note }}" onChange="{{ onNote }}" placeholder="Note (optional)" style="height:46px;border:1px solid var(--color-divider);border-radius:999px;background:var(--color-surface);padding:0 16px;font-size:15px;color:var(--color-text);outline:none">
+                <div onClick="{{ toggleDrawer }}" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px">
+                  <div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Paid from cash drawer</span><span style="font-size:12px;color:var(--color-neutral-700)">Lowers expected cash at close</span></div>
+                  <div style="width:52px;height:32px;border-radius:999px;background:{{ sw.bg }};padding:4px;box-sizing:border-box;display:flex;justify-content:{{ sw.jc }};transition:background .2s"><div style="width:24px;height:24px;border-radius:50%;background:var(--color-bg)"></div></div>
+                </div>
+                <button onClick="{{ saveExpense }}" disabled="{{ saveDisabled }}" style="height:56px;border:none;border-radius:999px;background:var(--color-accent);color:var(--color-bg);font-family:var(--font-heading);font-size:17px;cursor:pointer;opacity:{{ saveOp }}">Save expense</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.settings }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+              <div style="display:flex;align-items:center;gap:6px;padding:6px 12px 6px">
+                <button onClick="{{ tab.home }}" style="width:44px;height:44px;border:none;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--color-text)" style-hover="background:var(--color-surface)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+                <span style="font-family:var(--font-heading);font-size:22px">Settings</span>
+              </div>
+              <div style="flex:1;min-height:0;overflow-y:auto;padding:4px 20px 24px;display:flex;flex-direction:column;gap:18px">
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font-size:13px;font-weight:600">Store name</span>
+                  <input value="{{ storeName }}" onChange="{{ onStoreName }}" placeholder="Your store name" style="height:50px;border:1px solid var(--color-divider);border-radius:999px;background:var(--color-surface);padding:0 18px;font-size:16px;font-weight:600;color:var(--color-text);outline:none">
+                </div>
+                <div onClick="{{ go.help }}" style="cursor:pointer;background:var(--color-accent-2-200);color:var(--color-accent-2-900);border-radius:var(--radius-lg);padding:16px 18px;display:flex;align-items:center;gap:12px" style-hover="background:var(--color-accent-2-300)">
+                  <div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--font-heading);font-size:17px">How to use</span><span style="font-size:13px">Six steps, from opening cash to closing the day</span></div>
+                  <span style="font-size:18px">→</span>
+                </div>
+                <div style="display:flex;flex-direction:column">
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:6px">
+                    <span style="font-family:var(--font-heading);font-size:17px">Items · {{ itemCount }}</span>
+                    <button onClick="{{ addItem }}" style="height:38px;padding:0 16px;border:none;border-radius:999px;background:var(--color-accent);color:var(--color-bg);font-family:var(--font-heading);font-size:14px;cursor:pointer" style-hover="background:var(--color-accent-600)">+ Add item</button>
+                  </div>
+                  <sc-for list="{{ itemList }}" as="it" hint-placeholder-count="6">
+                    <div onClick="{{ it.edit }}" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--color-divider)">
+                      <div style="width:38px;height:38px;border-radius:50%;background:{{ it.tone }};display:grid;place-items:center;font-family:var(--font-heading);font-size:13px;color:var(--color-neutral-800);flex:none">{{ it.ini }}</div>
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:600">{{ it.name }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ it.cat }} · {{ it.stockN }} in stock</span></div>
+                      <span style="font-size:14px;font-weight:700">{{ it.priceF }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <button onClick="{{ resetDemo }}" style="align-self:flex-start;height:40px;padding:0 6px;border:none;background:transparent;color:var(--color-accent-700);font-size:13px;font-weight:600;cursor:pointer">Restore demo items &amp; name</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.help }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+              <div style="display:flex;align-items:center;gap:6px;padding:6px 12px 6px">
+                <button onClick="{{ go.settings }}" style="width:44px;height:44px;border:none;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--color-text)" style-hover="background:var(--color-surface)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+                <span style="font-family:var(--font-heading);font-size:22px">How to use</span>
+              </div>
+              <div style="flex:1;min-height:0;overflow-y:auto;padding:4px 20px 24px;display:flex;flex-direction:column;gap:12px">
+                <sc-for list="{{ helpSteps }}" as="h" hint-placeholder-count="6">
+                  <div style="display:flex;gap:14px;background:var(--color-surface);border-radius:var(--radius-lg);padding:16px 18px">
+                    <div style="width:34px;height:34px;flex:none;border-radius:50%;background:var(--color-accent);color:var(--color-bg);display:grid;place-items:center;font-family:var(--font-heading);font-size:16px">{{ h.n }}</div>
+                    <div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:var(--font-heading);font-size:16px">{{ h.title }}</span><span style="font-size:13px;line-height:1.45;color:var(--color-neutral-800)">{{ h.body }}</span></div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ itemSheet }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;inset:0;background:color-mix(in srgb,var(--color-neutral-900) 45%,transparent);display:flex;flex-direction:column;justify-content:flex-end;z-index:5">
+              <div onClick="{{ closeItem }}" style="flex:1"></div>
+              <div style="background:var(--color-bg);border-radius:32px 32px 0 0;padding:10px 20px 18px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow-lg)">
+                <div style="width:36px;height:4px;border-radius:2px;background:var(--color-neutral-400);align-self:center"></div>
+                <span style="font-family:var(--font-heading);font-size:22px">{{ itemTitle }}</span>
+                <input value="{{ itemDraft.name }}" onChange="{{ onItemName }}" placeholder="Item name" style="height:48px;border:1px solid var(--color-divider);border-radius:999px;background:var(--color-surface);padding:0 18px;font-size:15px;color:var(--color-text);outline:none">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                  <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;padding-left:6px">Price (Rs)</span><input value="{{ itemDraft.price }}" onChange="{{ onItemPrice }}" inputmode="numeric" placeholder="0" style="height:48px;border:1px solid var(--color-divider);border-radius:999px;background:var(--color-surface);padding:0 18px;font-size:15px;color:var(--color-text);outline:none;min-width:0"></div>
+                  <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;padding-left:6px">In stock</span><input value="{{ itemDraft.stock }}" onChange="{{ onItemStock }}" inputmode="numeric" placeholder="0" style="height:48px;border:1px solid var(--color-divider);border-radius:999px;background:var(--color-surface);padding:0 18px;font-size:15px;color:var(--color-text);outline:none;min-width:0"></div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font-size:12px;font-weight:600;padding-left:6px">Category</span>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px">
+                    <sc-for list="{{ itemCats }}" as="ic" hint-placeholder-count="4">
+                      <span onClick="{{ ic.pick }}" style="cursor:pointer;height:34px;padding:0 14px;border-radius:999px;display:flex;align-items:center;font-size:13px;font-weight:600;background:{{ ic.bg }};color:{{ ic.fg }}">{{ ic.label }}</span>
+                    </sc-for>
+                  </div>
+                  <input value="{{ itemDraft.cat }}" onChange="{{ onItemCat }}" placeholder="Or type a new category" style="height:42px;border:1px solid var(--color-divider);border-radius:999px;background:transparent;padding:0 16px;font-size:14px;color:var(--color-text);outline:none">
+                </div>
+                <button onClick="{{ saveItem }}" disabled="{{ itemSaveDisabled }}" style="height:54px;border:none;border-radius:999px;background:var(--color-accent);color:var(--color-bg);font-family:var(--font-heading);font-size:17px;cursor:pointer;opacity:{{ itemSaveOp }}">Save item</button>
+                <sc-if value="{{ isEditItem }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ deleteItem }}" style="height:44px;border:none;border-radius:999px;background:transparent;color:var(--color-accent-700);font-size:14px;font-weight:600;cursor:pointer" style-hover="background:var(--color-accent-100)">Delete item</button>
+                </sc-if>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ floatSheet }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;inset:0;background:color-mix(in srgb,var(--color-neutral-900) 45%,transparent);display:flex;flex-direction:column;justify-content:flex-end;z-index:5">
+              <div onClick="{{ closeFloat }}" style="flex:1"></div>
+              <div style="background:var(--color-bg);border-radius:32px 32px 0 0;padding:10px 20px 18px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow-lg)">
+                <div style="width:36px;height:4px;border-radius:2px;background:var(--color-neutral-400);align-self:center"></div>
+                <div style="display:flex;flex-direction:column;gap:4px">
+                  <span style="font-family:var(--font-heading);font-size:22px">Opening cash</span>
+                  <span style="font-size:13px;color:var(--color-neutral-700)">Cash in the drawer when the shop opened. Used to work out expected cash at close.</span>
+                </div>
+                <div style="display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--color-accent);padding-bottom:6px">
+                  <span style="font-family:var(--font-heading);font-size:24px;color:var(--color-neutral-700)">Rs</span>
+                  <input value="{{ floatDraft }}" onChange="{{ onFloat }}" inputmode="numeric" placeholder="0" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:var(--font-heading);font-size:34px;color:var(--color-text)">
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <sc-for list="{{ floatChips }}" as="fc" hint-placeholder-count="4">
+                    <span onClick="{{ fc.pick }}" style="cursor:pointer;height:36px;padding:0 14px;border-radius:999px;display:flex;align-items:center;font-size:13px;font-weight:600;background:{{ fc.bg }};color:{{ fc.fg }}">{{ fc.label }}</span>
+                  </sc-for>
+                </div>
+                <button onClick="{{ saveFloat }}" style="height:56px;border:none;border-radius:999px;background:var(--color-accent);color:var(--color-bg);font-family:var(--font-heading);font-size:17px;cursor:pointer" style-hover="background:var(--color-accent-600)">Save opening cash</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:var(--color-neutral-900);color:var(--color-bg);padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;z-index:6;box-shadow:var(--shadow-md)">{{ toast }}</div>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
+          <div style="height:76px;flex:none;background:var(--color-surface);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:0 4px">
+            <div onClick="{{ tab.home }}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px">
+              <div style="width:56px;height:30px;border-radius:999px;display:grid;place-items:center;background:{{ nav.home.bg }};color:{{ nav.home.fg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></div>
+              <span style="font-size:12px;font-weight:{{ nav.home.fw }}">Home</span>
+            </div>
+            <div onClick="{{ tab.sell }}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px">
+              <div style="width:56px;height:30px;border-radius:999px;display:grid;place-items:center;background:{{ nav.sell.bg }};color:{{ nav.sell.fg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg></div>
+              <span style="font-size:12px;font-weight:{{ nav.sell.fw }}">Sell</span>
+            </div>
+            <div onClick="{{ tab.purchases }}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px">
+              <div style="width:56px;height:30px;border-radius:999px;display:grid;place-items:center;background:{{ nav.purchases.bg }};color:{{ nav.purchases.fg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg></div>
+              <span style="font-size:12px;font-weight:{{ nav.purchases.fw }}">Purchases</span>
+            </div>
+            <div onClick="{{ tab.expenses }}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px">
+              <div style="width:56px;height:30px;border-radius:999px;display:grid;place-items:center;background:{{ nav.expenses.bg }};color:{{ nav.expenses.fg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></div>
+              <span style="font-size:12px;font-weight:{{ nav.expenses.fw }}">Expenses</span>
+            </div>
+            <div onClick="{{ tab.close }}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px">
+              <div style="width:56px;height:30px;border-radius:999px;display:grid;place-items:center;background:{{ nav.close.bg }};color:{{ nav.close.fg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg></div>
+              <span style="font-size:12px;font-weight:{{ nav.close.fw }}">Close day</span>
+            </div>
+          </div>
+        </sc-if>
+        <div style="height:18px;flex:none;background:{{ gestureBg }};display:grid;place-items:center"><div style="width:108px;height:4px;border-radius:2px;background:var(--color-neutral-800)"></div></div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="1b">
+      <div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Drawer-first: cash position is the hero</div>
+      <div style="width:360px;height:780px;border:10px solid var(--color-neutral-900);border-radius:44px;background:var(--color-bg);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);position:relative">
+        <div style="height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:13px;font-weight:600"><span>{{ clock }}</span><span>4G</span></div>
+        <div style="flex:1;padding:8px 22px 20px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden">
+          <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--color-neutral-700)">{{ greeting }}</span><span style="font-family:var(--font-heading);font-size:22px">{{ storeName }}</span></div>
+          <div style="position:relative;height:336px">
+            <div style="position:absolute;left:-30px;top:0;width:290px;height:290px;border-radius:50%;background:var(--color-accent-2-200);color:var(--color-accent-2-900);display:flex;flex-direction:column;justify-content:center;padding-left:58px;gap:4px">
+              <span style="font-size:13px;font-weight:600">In the drawer now</span>
+              <span style="font-family:var(--font-heading);font-size:38px;line-height:1.05">{{ c.expectedF }}</span>
+              <span style="font-size:12px">float + cash in − cash out</span>
+            </div>
+            <div style="position:absolute;right:-6px;top:196px;width:140px;height:140px;border-radius:50%;background:var(--color-accent);color:var(--color-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:var(--shadow-md)">
+              <span style="font-size:12px;font-weight:600">Sales</span>
+              <span style="font-family:var(--font-heading);font-size:20px">{{ c.salesTotalF }}</span>
+              <span style="font-size:11px">{{ salesCount }} today</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column">
+            <sc-for list="{{ drawerRows }}" as="d" hint-placeholder-count="4">
+              <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--color-divider);font-size:14px"><span>{{ d.label }}</span><span style="font-weight:700;color:{{ d.fg }}">{{ d.amtF }}</span></div>
+            </sc-for>
+          </div>
+          <div style="flex:1"></div>
+          <div style="display:flex;gap:10px">
+            <span style="flex:1;height:54px;border-radius:999px;background:var(--color-accent);color:var(--color-bg);display:grid;place-items:center;font-family:var(--font-heading);font-size:16px">New sale</span>
+            <span style="flex:1;height:54px;border-radius:999px;border:1px solid var(--color-divider);display:grid;place-items:center;font-family:var(--font-heading);font-size:16px">Count &amp; close</span>
+          </div>
+        </div>
+        <div style="height:18px;flex:none;display:grid;place-items:center"><div style="width:108px;height:4px;border-radius:2px;background:var(--color-neutral-800)"></div></div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="1c">
+      <div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>Day ledger: every rupee in order, running drawer balance</div>
+      <div style="width:360px;height:780px;border:10px solid var(--color-neutral-900);border-radius:44px;background:var(--color-bg);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-lg)">
+        <div style="height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:13px;font-weight:600"><span>{{ clock }}</span><span>4G</span></div>
+        <div style="padding:8px 20px 14px;display:flex;flex-direction:column;gap:14px;flex:none">
+          <span style="font-family:var(--font-heading);font-size:26px">Today's ledger</span>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <div style="background:var(--color-accent-2-200);color:var(--color-accent-2-900);border-radius:20px;padding:10px 12px;display:flex;flex-direction:column"><span style="font-size:11px;font-weight:600">In</span><span style="font-size:15px;font-weight:700">{{ c.salesTotalF }}</span></div>
+            <div style="background:var(--color-accent-100);color:var(--color-accent-900);border-radius:20px;padding:10px 12px;display:flex;flex-direction:column"><span style="font-size:11px;font-weight:600">Out</span><span style="font-size:15px;font-weight:700">{{ outTotalF }}</span></div>
+            <div style="background:var(--color-surface);border-radius:20px;padding:10px 12px;display:flex;flex-direction:column"><span style="font-size:11px;font-weight:600">Drawer</span><span style="font-size:15px;font-weight:700">{{ c.expectedF }}</span></div>
+          </div>
+        </div>
+        <div style="flex:1;min-height:0;overflow-y:auto;padding:0 20px 16px">
+          <sc-for list="{{ ledger }}" as="g" hint-placeholder-count="8">
+            <div style="display:flex;gap:12px">
+              <div style="display:flex;flex-direction:column;align-items:center;width:12px;flex:none">
+                <div style="width:12px;height:12px;border-radius:50%;background:{{ g.dot }};margin-top:16px;flex:none"></div>
+                <div style="flex:1;width:2px;background:var(--color-divider)"></div>
+              </div>
+              <div style="flex:1;display:flex;justify-content:space-between;gap:10px;padding:11px 0">
+                <div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:600">{{ g.label }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ g.timeP }} · {{ g.via }}</span></div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:1px"><span style="font-size:14px;font-weight:700;color:{{ g.fg }}">{{ g.amtF }}</span><span style="font-size:11px;color:var(--color-neutral-700)">{{ g.balF }}</span></div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="height:18px;flex:none;display:grid;place-items:center"><div style="width:108px;height:4px;border-radius:2px;background:var(--color-neutral-800)"></div></div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="1d">
+      <div class="dv-olabel"><a class="dv-oid" href="#1d">1d</a>Counter mode: four big actions for staff</div>
+      <div style="width:360px;height:780px;border:10px solid var(--color-neutral-900);border-radius:44px;background:var(--color-bg);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-lg)">
+        <div style="height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:13px;font-weight:600"><span>{{ clock }}</span><span>4G</span></div>
+        <div style="flex:1;padding:8px 18px 18px;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px">
+            <div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--font-heading);font-size:24px">Salam, Bilal</span><span style="font-size:13px;color:var(--color-neutral-700)">Counter 1 · shift 9 AM – 9 PM</span></div>
+            <div style="width:42px;height:42px;border-radius:50%;background:var(--color-accent-2-300);color:var(--color-accent-2-900);display:grid;place-items:center;font-weight:700;font-size:14px">BA</div>
+          </div>
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.3fr 1fr;gap:10px">
+            <div style="grid-column:1 / 3;background:var(--color-accent);color:var(--color-bg);border-radius:36px;padding:22px;display:flex;flex-direction:column;justify-content:space-between">
+              <div style="width:52px;height:52px;border-radius:50%;background:var(--color-accent-600);display:grid;place-items:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg></div>
+              <div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--font-heading);font-size:30px;line-height:1.05">New sale</span><span style="font-size:13px">Scan or tap products</span></div>
+            </div>
+            <div style="background:var(--color-surface);border-radius:32px;padding:18px;display:flex;flex-direction:column;justify-content:space-between">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+              <span style="font-family:var(--font-heading);font-size:19px;line-height:1.1">Add expense</span>
+            </div>
+            <div style="background:var(--color-accent-2-200);color:var(--color-accent-2-900);border-radius:32px;padding:18px;display:flex;flex-direction:column;justify-content:space-between">
+              <div style="display:flex;justify-content:space-between;align-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--color-bg)">{{ dueCount }} due</span></div>
+              <span style="font-family:var(--font-heading);font-size:19px;line-height:1.1">Receive stock</span>
+            </div>
+          </div>
+          <div style="height:64px;border-radius:999px;background:var(--color-neutral-900);color:var(--color-bg);display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 22px">
+            <div style="display:flex;flex-direction:column"><span style="font-size:11px;opacity:.85">{{ salesCount }} sales today</span><span style="font-size:16px;font-weight:700">{{ c.salesTotalF }}</span></div>
+            <span style="height:48px;padding:0 18px;border-radius:999px;background:var(--color-bg);color:var(--color-text);display:grid;place-items:center;font-family:var(--font-heading);font-size:15px">Close day</span>
+          </div>
+        </div>
+        <div style="height:18px;flex:none;display:grid;place-items:center"><div style="width:108px;height:4px;border-radius:2px;background:var(--color-neutral-800)"></div></div>
+      </div>
+    </div>
+
+  </div>
+  <p class="dv-next">Try next: "bring the drawer circles from <a class="dv-oid" href="#1b">1b</a> into <a class="dv-oid" href="#1a">1a</a>'s home" · "make <a class="dv-oid" href="#1d">1d</a> the staff home when role = Staff" · "add a supplier directory and new-PO flow"</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;role&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Owner&quot;,&quot;Staff&quot;],&quot;default&quot;:&quot;Owner&quot;,&quot;tsType&quot;:&quot;'Owner'|'Staff'&quot;},&quot;openingFloat&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:5000,&quot;min&quot;:0,&quot;max&quot;:50000,&quot;step&quot;:500,&quot;unit&quot;:&quot;Rs&quot;,&quot;tsType&quot;:&quot;number&quot;},&quot;prefillCount&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+const fmt = n => (n < 0 ? '−' : '') + 'Rs ' + Math.abs(Math.round(n)).toLocaleString('en-US');
+const sum = a => a.reduce((x, y) => x + y, 0);
+const T = ['var(--color-accent-200)', 'var(--color-accent-2-200)', 'var(--color-neutral-300)', 'var(--color-accent-2-300)', 'var(--color-accent-300)', 'var(--color-neutral-200)'];
+const PRODUCTS = [
+  ['p1', 'Basmati rice 5kg', 2350, 'Grocery', 18], ['p2', 'Cooking oil 1L', 590, 'Grocery', 4],
+  ['p3', 'Sugar 1kg', 165, 'Grocery', 42], ['p4', 'Chakki atta 10kg', 1280, 'Grocery', 11],
+  ['p5', 'Tea leaves 475g', 1150, 'Grocery', 9], ['p6', 'Milk pack 1L', 260, 'Dairy', 3],
+  ['p7', 'Eggs, dozen', 380, 'Dairy', 14], ['p8', 'Yogurt 500g', 190, 'Dairy', 8],
+  ['p9', 'Biscuits family', 120, 'Snacks', 36], ['p10', 'Soft drink 1.5L', 210, 'Snacks', 24],
+  ['p11', 'Bath soap', 95, 'Household', 30], ['p12', 'Detergent 1kg', 420, 'Household', 5]
+].map((r, i) => ({ id: r[0], name: r[1], price: r[2], cat: r[3], stock: r[4], tone: T[i % T.length], ini: r[1].split(/[ ,]+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() }));
+const mkIni = n => n.split(/[ ,]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const LS = 'shopmgr-v1';
+const DENOMS = [5000, 1000, 500, 100, 50, 20, 10];
+const EXP_CATS = ['Supplies', 'Staff', 'Transport', 'Utilities', 'Rent', 'Other'];
+const REASONS = ['Gave extra change', 'Unrecorded expense', 'Counting error', 'Other'];
+const now = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const pt = t => { let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(m).padStart(2, '0') + ' ' + ap; };
+const po = (id, supplier, date, status, lines) => ({ id, supplier, date, status, lines, total: sum(lines.map(l => l[1] * l[2])) });
+
+class Component extends DCLogic {
+  state = {
+    screen: 'home', cart: {}, cat: 'All', q: '', method: 'Cash', tendered: 0, last: null,
+    stock: Object.fromEntries(PRODUCTS.map(p => [p.id, p.stock])),
+    sales: [['2031', '09:42', 3, 1840, 'Cash'], ['2032', '10:15', 1, 380, 'Cash'], ['2033', '10:58', 5, 4270, 'Card'], ['2034', '11:31', 2, 750, 'Wallet', 'JazzCash'], ['2035', '12:20', 4, 3115, 'Cash'], ['2036', '13:05', 2, 1450, 'Cash'], ['2037', '14:40', 6, 5980, 'Card'], ['2038', '15:12', 3, 2260, 'Cash'], ['2039', '16:03', 2, 470, 'Wallet', 'Easypaisa']].map(r => ({ no: r[0], time: r[1], items: r[2], total: r[3], method: r[4], wallet: r[5] || null })),
+    expenses: [{ time: '08:30', cat: 'Utilities', note: 'Internet bill', amt: 2500, drawer: false }, { time: '09:10', cat: 'Supplies', note: 'Shopping bags', amt: 1200, drawer: true }, { time: '12:45', cat: 'Staff', note: 'Lunch & tea', amt: 650, drawer: true }, { time: '14:05', cat: 'Transport', note: 'Delivery rickshaw', amt: 400, drawer: true }],
+    pos: [
+      po('PO-1042', 'Al-Noor Traders', 'Due today', 'Ordered', [['Basmati rice 5kg', 10, 2050], ['Cooking oil 1L', 24, 520], ['Sugar 1kg', 40, 142]]),
+      po('PO-1041', 'Fresh Valley Dairy', 'Delivered 6 Dec', 'Received', [['Milk pack 1L', 36, 228], ['Eggs, dozen', 15, 330]]),
+      Object.assign(po('PO-1039', 'City Wholesale', 'Delivered 3 Dec', 'Paid', [['Detergent 1kg', 20, 365], ['Bath soap', 48, 78]]), { paidVia: 'Bank', paidAt: null })
+    ],
+    poOpen: null, sheet: false, draft: { cat: 'Supplies', amt: '', note: '', drawer: true },
+    counts: {}, reason: null, keep: 5000, closed: null, toast: null, float: null, floatSheet: false, floatDraft: '', digital: { bank: '', jazz: '', easy: '' }, wallet: 'JazzCash',
+    storeName: 'Rehmat General Store', items: PRODUCTS, itemSheet: false, itemDraft: { id: null, name: '', price: '', cat: '', stock: '' }
+  };
+  componentDidMount() { try { const d = JSON.parse(localStorage.getItem(LS) || 'null'); if (d && d.items) this.setState({ storeName: d.storeName, items: d.items, stock: d.stock }); } catch (e) {} }
+  componentDidUpdate(_, p) { const s = this.state; if (p.storeName !== s.storeName || p.items !== s.items || p.stock !== s.stock) { try { localStorage.setItem(LS, JSON.stringify({ storeName: s.storeName, items: s.items, stock: s.stock })); } catch (e) {} } }
+  componentWillUnmount() { clearTimeout(this._t); }
+  flash(m) { clearTimeout(this._t); this.setState({ toast: m }); this._t = setTimeout(() => this.setState({ toast: null }), 2200); }
+  calc() {
+    const s = this.state, float = s.float ?? Number(this.props.openingFloat ?? 5000);
+    const by = m => sum(s.sales.filter(x => x.method === m).map(x => x.total));
+    const cashSales = by('Cash'), cardSales = by('Card'), walletSales = by('Wallet');
+    const jazz = sum(s.sales.filter(x => x.wallet === 'JazzCash').map(x => x.total)), easy = sum(s.sales.filter(x => x.wallet === 'Easypaisa').map(x => x.total));
+    const cashExp = sum(s.expenses.filter(e => e.drawer).map(e => e.amt));
+    const allExp = sum(s.expenses.map(e => e.amt));
+    const poCash = sum(s.pos.filter(p => p.paidVia === 'Cash').map(p => p.total));
+    const expected = float + cashSales - cashExp - poCash;
+    const counted = sum(DENOMS.map(d => d * (s.counts[d] || 0)));
+    return { float, cashSales, cardSales, walletSales, jazz, easy, salesTotal: cashSales + cardSales + walletSales, cashExp, allExp, poCash, expected, counted, variance: counted - expected };
+  }
+  startCount() {
+    const c = this.calc(), counts = {};
+    if (this.props.prefillCount ?? true) { let r = Math.max(0, Math.floor((c.expected - 150) / 10) * 10); for (const d of DENOMS.slice(1)) { counts[d] = Math.floor(r / d); r -= counts[d] * d; } }
+    const pf = this.props.prefillCount ?? true;
+    this.setState({ screen: 'close2', counts, reason: null, digital: { bank: pf ? String(c.cardSales) : '', jazz: pf ? String(c.jazz) : '', easy: pf ? String(c.easy) : '' } });
+  }
+  renderVals() {
+    const s = this.state, P = this.props, role = P.role ?? 'Owner', owner = role === 'Owner';
+    const c = this.calc();
+    const go = k => () => this.setState({ screen: k });
+    const goTab = k => () => this.setState({ screen: k === 'close' ? (s.closed ? 'closed' : 'close1') : k, sheet: false });
+    const tabOf = { home: 'home', receipt: 'home', sell: 'sell', cart: 'sell', pay: 'sell', purchases: 'purchases', po: 'purchases', expenses: 'expenses', settings: 'home', help: 'home', close1: 'close', close2: 'close', close3: 'close', closed: 'close' }[s.screen];
+    const nav = {}; ['home', 'sell', 'purchases', 'expenses', 'close'].forEach(k => { const a = k === tabOf; nav[k] = { bg: a ? 'var(--color-accent-200)' : 'transparent', fg: a ? 'var(--color-accent-800)' : 'var(--color-neutral-800)', fw: a ? 700 : 500 }; });
+    const showNav = ['home', 'sell', 'purchases', 'expenses', 'close1', 'closed'].includes(s.screen);
+    const is = {}; ['home', 'sell', 'cart', 'pay', 'receipt', 'purchases', 'po', 'expenses', 'close1', 'close2', 'close3', 'closed', 'settings', 'help'].forEach(k => is[k] = s.screen === k);
+
+    const hours = [9, 10, 11, 12, 13, 14, 15, 16, 17];
+    const hv = hours.map(h => sum(s.sales.filter(x => Number(x.time.slice(0, 2)) === h).map(x => x.total)));
+    const mx = Math.max(...hv, 1), curH = new Date().getHours();
+    const bars = hours.map((h, i) => ({ h: Math.max(6, hv[i] / mx * 64) + 'px', op: h === curH ? 1 : .45, label: h > 12 ? h - 12 : h }));
+
+    const cartIds = Object.keys(s.cart).filter(k => s.cart[k] > 0 && s.items.some(p => p.id === k));
+    const cartCount = sum(cartIds.map(k => s.cart[k]));
+    const subtotal = sum(cartIds.map(k => s.items.find(p => p.id === k).price * s.cart[k]));
+    const setQty = (id, q) => this.setState(st => ({ cart: { ...st.cart, [id]: Math.max(0, Math.min(q, st.stock[id])) } }));
+    const ql = s.q.trim().toLowerCase();
+    const products = s.items.filter(p => (s.cat === 'All' || p.cat === s.cat) && (!ql || p.name.toLowerCase().includes(ql))).map(p => {
+      const st = s.stock[p.id] ?? 0, qty = s.cart[p.id] || 0, low = st <= 5;
+      return { ...p, priceF: fmt(p.price), qty, inCart: qty > 0, ring: qty > 0 ? '0 0 0 2px var(--color-accent)' : 'none',
+        stockLabel: st === 0 ? 'Out' : low ? 'Low · ' + st : st + ' left', stockBg: low ? 'var(--color-accent-100)' : 'var(--color-bg)', stockFg: low ? 'var(--color-accent-800)' : 'var(--color-neutral-700)',
+        add: () => setQty(p.id, qty + 1) };
+    });
+    const catNames = [...new Set(s.items.map(p => p.cat))];
+    const cats = ['All', ...catNames].map(k => ({ label: k, bg: s.cat === k ? 'var(--color-text)' : 'var(--color-surface)', fg: s.cat === k ? 'var(--color-bg)' : 'var(--color-text)', pick: () => this.setState({ cat: k }) }));
+    const lines = cartIds.map(k => { const p = s.items.find(x => x.id === k), q = s.cart[k]; return { ...p, qty: q, lineF: q + ' × ' + fmt(p.price) + ' = ' + fmt(q * p.price), inc: () => setQty(k, q + 1), dec: () => { setQty(k, q - 1); if (cartCount <= 1) this.setState({ screen: 'sell' }); } }; });
+
+    const tSet = [...new Set([subtotal, Math.ceil(subtotal / 500) * 500, Math.ceil(subtotal / 1000) * 1000, Math.max(5000, Math.ceil(subtotal / 5000) * 5000)])].slice(0, 4);
+    if (tSet.length < 4) tSet.push(Math.ceil(subtotal / 1000) * 1000 + 1000);
+    const tenders = tSet.map((v, i) => { const a = s.tendered === v; return { label: i === 0 ? 'Exact' : fmt(v), bg: a ? 'var(--color-accent-200)' : 'transparent', fg: a ? 'var(--color-accent-900)' : 'var(--color-text)', bd: a ? 'var(--color-accent)' : 'var(--color-divider)', pick: () => this.setState({ tendered: v }) }; });
+    const methods = ['Cash', 'Card', 'Wallet'].map(m => ({ label: m, bg: s.method === m ? 'var(--color-accent)' : 'transparent', fg: s.method === m ? 'var(--color-bg)' : 'var(--color-text)', pick: () => this.setState({ method: m }) }));
+    const completeSale = () => {
+      const no = String(Number(s.sales[s.sales.length - 1].no) + 1), cash = s.method === 'Cash';
+      const tendered = cash ? Math.max(s.tendered, subtotal) : subtotal;
+      const stock = { ...s.stock }; cartIds.forEach(k => stock[k] -= s.cart[k]);
+      this.setState({ sales: [...s.sales, { no, time: now(), items: cartCount, total: subtotal, method: s.method, wallet: s.method === 'Wallet' ? s.wallet : null }], stock, cart: {}, screen: 'receipt',
+        last: { no, items: cartCount, method: s.method === 'Wallet' ? s.wallet : s.method, totalF: fmt(subtotal), tenderedF: fmt(tendered), changeF: fmt(tendered - subtotal) } });
+    };
+
+    const tagOf = st => st === 'Ordered' ? ['On order', 'var(--color-neutral-200)', 'var(--color-neutral-800)'] : st === 'Received' ? ['Unpaid', 'var(--color-accent-200)', 'var(--color-accent-900)'] : ['Paid', 'var(--color-accent-2-200)', 'var(--color-accent-2-900)'];
+    const poList = s.pos.map(o => { const t = tagOf(o.status); return { ...o, statusLabel: t[0], tagBg: t[1], tagFg: t[2], lineCount: o.lines.length, totalF: fmt(o.total), open: () => this.setState({ screen: 'po', poOpen: o.id }) }; });
+    const cur = s.pos.find(o => o.id === s.poOpen) || s.pos[0];
+    const updPO = (patch, msg) => { this.setState(st => ({ pos: st.pos.map(o => o.id === cur.id ? { ...o, ...patch } : o) })); this.flash(msg); };
+    const ct = tagOf(cur.status), cashShort = c.expected < cur.total;
+    const poV = { ...cur, statusLabel: ct[0], tagBg: ct[1], tagFg: ct[2], totalF: fmt(cur.total),
+      lines: cur.lines.map(l => ({ name: l[0], qty: l[1], unitF: fmt(l[2]), totalF: fmt(l[1] * l[2]) })),
+      canReceive: cur.status === 'Ordered', canPay: cur.status === 'Received' && owner, staffNote: cur.status === 'Received' && !owner,
+      paidNote: cur.status === 'Paid' ? 'Paid by ' + cur.paidVia.toLowerCase() + (cur.paidAt ? ' at ' + pt(cur.paidAt) : '') : '',
+      cashDisabled: cashShort, cashOp: cashShort ? .45 : 1, cashLabel: cashShort ? 'Not enough cash in drawer' : 'Pay from cash drawer',
+      receive: () => updPO({ status: 'Received', date: 'Delivered today' }, 'Stock received · ' + cur.id),
+      payBank: () => updPO({ status: 'Paid', paidVia: 'Bank', paidAt: now() }, 'Paid ' + fmt(cur.total) + ' by bank'),
+      payCash: () => { if (!cashShort) updPO({ status: 'Paid', paidVia: 'Cash', paidAt: now() }, 'Paid ' + fmt(cur.total) + ' from drawer'); } };
+    const payables = sum(s.pos.filter(o => o.status === 'Received').map(o => o.total));
+    const onOrder = sum(s.pos.filter(o => o.status === 'Ordered').map(o => o.total));
+
+    const alerts = [];
+    s.pos.filter(o => o.status === 'Received').forEach(o => alerts.push({ text: o.supplier + ' unpaid', amt: fmt(o.total), go: () => this.setState({ screen: 'po', poOpen: o.id }) }));
+    s.pos.filter(o => o.status === 'Ordered').forEach(o => alerts.push({ text: o.id + ' arriving today', amt: '→', go: () => this.setState({ screen: 'po', poOpen: o.id }) }));
+
+    const expList = [...s.expenses].reverse().map((e, i) => ({ ...e, timeP: pt(e.time), src: e.drawer ? 'Cash drawer' : 'Bank', amtF: fmt(e.amt), ini: e.cat[0], tone: T[EXP_CATS.indexOf(e.cat) % T.length] }));
+    const d = s.draft, amtN = Number(d.amt) || 0;
+    const setDraft = p => this.setState(st => ({ draft: { ...st.draft, ...p } }));
+
+    const drawerRows = [
+      { label: 'Opening cash', sub: 'Tap to edit', amtF: fmt(c.float), fg: 'var(--color-text)', cursor: 'pointer', edit: () => this.setState({ floatSheet: true, floatDraft: String(c.float) }) },
+      { label: 'Cash sales', sub: s.sales.filter(x => x.method === 'Cash').length + ' sales', amtF: '+' + fmt(c.cashSales), fg: 'var(--color-accent-2-800)' },
+      { label: 'Cash expenses', sub: s.expenses.filter(e => e.drawer).length + ' paid from drawer', amtF: '−' + fmt(c.cashExp), fg: 'var(--color-accent-800)' },
+      { label: 'Supplier payments', sub: 'Cash only', amtF: '−' + fmt(c.poCash), fg: 'var(--color-accent-800)' }
+    ];
+    const denoms = DENOMS.map(dn => { const n = s.counts[dn] || 0, setN = v => this.setState(st => ({ counts: { ...st.counts, [dn]: Math.max(0, v) } }));
+      return { label: fmt(dn), count: n, lineF: fmt(n * dn), lineFg: n ? 'var(--color-text)' : 'var(--color-neutral-500)', radius: '10px', tone: dn >= 1000 ? 'var(--color-accent-2-300)' : dn >= 100 ? 'var(--color-accent-300)' : 'var(--color-neutral-300)', inc: () => setN(n + 1), dec: () => setN(n - 1) }; });
+    const dg = s.digital, setDg = (k, val) => this.setState(st => ({ digital: { ...st.digital, [k]: val.replace(/[^0-9]/g, '') } }));
+    const digitalRows = [['bank', 'Bank account', 'Card sales', c.cardSales], ['jazz', 'JazzCash', 'Wallet sales', c.jazz], ['easy', 'Easypaisa', 'Wallet sales', c.easy]].map(([k, label, sub, exp]) => {
+      const got = Number(dg[k]) || 0, d = got - exp, entered = dg[k] !== '';
+      return { label, sub: sub + ' · expected ' + fmt(exp), val: dg[k], onChange: e => setDg(k, e.target.value),
+        diff: !entered ? 'Enter amount' : d === 0 ? 'Matched' : (d < 0 ? 'Short ' : 'Over ') + fmt(Math.abs(d)),
+        diffFg: !entered ? 'var(--color-neutral-700)' : d === 0 ? 'var(--color-accent-2-800)' : 'var(--color-accent-800)' };
+    });
+    const digVar = (Number(dg.bank) || 0) - c.cardSales + (Number(dg.jazz) || 0) - c.jazz + (Number(dg.easy) || 0) - c.easy;
+    const dv = { label: digVar === 0 ? 'Matched' : (digVar < 0 ? 'Short ' : 'Over ') + fmt(Math.abs(digVar)), bg: digVar === 0 ? 'var(--color-accent-2-200)' : 'var(--color-accent-200)', fg: digVar === 0 ? 'var(--color-accent-2-900)' : 'var(--color-accent-900)' };
+    const vr = c.variance, off = vr !== 0 || digVar !== 0;
+    const v = { off, bg: !off ? 'var(--color-accent-2-200)' : 'var(--color-accent-200)', fg: !off ? 'var(--color-accent-2-900)' : 'var(--color-accent-900)',
+      label: vr === 0 ? 'Balanced' : (vr < 0 ? 'Short ' : 'Over ') + fmt(Math.abs(vr)), title: vr === 0 ? 'Cash drawer balanced' : vr < 0 ? 'Cash drawer is short' : 'Cash drawer is over', amtF: fmt(Math.abs(vr)) };
+    if (vr !== 0) { v.bg = 'var(--color-accent-200)'; v.fg = 'var(--color-accent-900)'; } else { v.bg = 'var(--color-accent-2-200)'; v.fg = 'var(--color-accent-2-900)'; }
+    const reasons = REASONS.map(r => { const a = s.reason === r; return { label: r, bg: a ? 'var(--color-accent-200)' : 'transparent', fg: a ? 'var(--color-accent-900)' : 'var(--color-text)', bd: a ? 'var(--color-accent)' : 'var(--color-divider)', pick: () => this.setState({ reason: r }) }; });
+    const keep = Math.min(s.keep, c.counted);
+    const floats = [3000, 5000, 10000].map(f => ({ label: fmt(f), bg: s.keep === f ? 'var(--color-accent)' : 'transparent', fg: s.keep === f ? 'var(--color-bg)' : 'var(--color-text)', pick: () => this.setState({ keep: f }) }));
+    const needReason = off && !s.reason;
+    const confirmClose = () => { if (needReason) return; this.setState({ screen: 'closed', closed: { at: now(), counted: c.counted, expected: c.expected, variance: vr, keep, deposit: c.counted - keep, digVar, reason: off ? s.reason : null } }); };
+    const cl = s.closed;
+    const summary = cl ? [
+      { label: 'Sales', val: fmt(c.salesTotal), fg: 'var(--color-text)' }, { label: 'Cash · Card · Wallet', val: [c.cashSales, c.cardSales, c.walletSales].map(x => Math.round(x / 1000 * 10) / 10 + 'k').join(' · '), fg: 'var(--color-text)' },
+      { label: 'Expenses', val: fmt(c.allExp), fg: 'var(--color-text)' }, { label: 'Expected cash', val: fmt(cl.expected), fg: 'var(--color-text)' },
+      { label: 'Counted cash', val: fmt(cl.counted), fg: 'var(--color-text)' },
+      { label: 'Cash variance', val: cl.variance === 0 ? 'Balanced' : fmt(cl.variance), fg: cl.variance === 0 ? 'var(--color-accent-2-800)' : 'var(--color-accent-800)' },
+      { label: 'Bank & wallets', val: cl.digVar === 0 ? 'Matched' : fmt(cl.digVar), fg: cl.digVar === 0 ? 'var(--color-accent-2-800)' : 'var(--color-accent-800)' },
+      ...(cl.reason ? [{ label: 'Reason', val: cl.reason, fg: 'var(--color-text)' }] : [])
+    ] : [];
+
+    const ev = [{ time: '09:00', label: 'Opening float', via: 'Cash', amt: c.float, cash: true }]
+      .concat(s.sales.map(x => ({ time: x.time, label: 'Sale #' + x.no, via: x.wallet || x.method, amt: x.total, cash: x.method === 'Cash' })))
+      .concat(s.expenses.map(e => ({ time: e.time, label: e.note, via: e.drawer ? 'Cash' : 'Bank', amt: -e.amt, cash: e.drawer })))
+      .concat(s.pos.filter(o => o.paidAt).map(o => ({ time: o.paidAt, label: o.supplier, via: o.paidVia, amt: -o.total, cash: o.paidVia === 'Cash' })))
+      .sort((a, b) => a.time.localeCompare(b.time));
+    let bal = 0;
+    const ledger = ev.map(e => { if (e.cash) bal += e.amt; return { label: e.label, via: e.via, timeP: pt(e.time), amtF: (e.amt > 0 ? '+' : '') + fmt(e.amt), fg: e.amt > 0 ? 'var(--color-accent-2-800)' : 'var(--color-accent-800)', dot: e.amt > 0 ? 'var(--color-accent-2-500)' : 'var(--color-accent-500)', balF: e.cash ? 'drawer ' + fmt(bal) : 'not in drawer' }; }).reverse();
+
+    return {
+      is, nav, showNav, go: { settings: go('settings'), help: go('help'), cart: go('cart'), sell: go('sell'), close1: go('close1'), close2: go('close2'), close3: go('close3') },
+      tab: { home: goTab('home'), sell: goTab('sell'), purchases: goTab('purchases'), expenses: goTab('expenses'), close: goTab('close') },
+      clock: pt(now()).replace(/ (AM|PM)/, ''), greeting: (owner ? 'Salam, Imran' : 'Salam, Bilal') + ' · Mon 7 Dec', initials: owner ? 'IR' : 'BA', who: owner ? 'Imran' : 'Bilal',
+      gestureBg: showNav ? 'var(--color-surface)' : 'var(--color-bg)',
+      c: { ...c, salesTotalF: fmt(c.salesTotal), cashSalesF: fmt(c.cashSales), cardSalesF: fmt(c.cardSales), walletSalesF: fmt(c.walletSales), expectedF: fmt(c.expected), allExpF: fmt(c.allExp), cashExpF: fmt(c.cashExp), countedF: fmt(c.counted) },
+      salesCount: s.sales.length, bars, expCount: s.expenses.length, alerts, isClosed: !!cl, notClosed: !cl, closedAt: cl ? pt(cl.at) : '',
+      recent: [...s.sales].reverse().slice(0, 4).map(x => ({ ...x, method: x.wallet || x.method, timeP: pt(x.time), totalF: fmt(x.total) })),
+      q: s.q, onQuery: e => this.setState({ q: e.target.value }), cats, products, hasCart: cartCount > 0, cartCount, subtotalF: fmt(subtotal), lines,
+      clearCart: () => this.setState({ cart: {} }), toPay: () => this.setState({ screen: 'pay', tendered: subtotal }),
+      methods, isCash: s.method === 'Cash', notCash: s.method !== 'Cash', tenders, changeF: fmt(Math.max(0, s.tendered - subtotal)),
+      methodHint: s.method === 'Card' ? 'Tap or insert the card on the terminal, then complete the sale once it is approved.' : 'Show the shop ' + s.wallet + ' QR or number. Complete the sale once the payment notification arrives.',
+      isWallet: s.method === 'Wallet', wallets: ['JazzCash', 'Easypaisa'].map(w => ({ label: w, bg: s.wallet === w ? 'var(--color-accent-2-600)' : 'transparent', fg: s.wallet === w ? 'var(--color-bg)' : 'var(--color-text)', bd: s.wallet === w ? 'var(--color-accent-2-600)' : 'var(--color-divider)', pick: () => this.setState({ wallet: w }) })),
+      completeSale, last: s.last || {},
+      payablesF: fmt(payables), onOrderF: fmt(onOrder), poList, po: poV,
+      expList, sheetOpen: s.sheet, openSheet: () => this.setState({ sheet: true, draft: { cat: 'Supplies', amt: '', note: '', drawer: true } }), closeSheet: () => this.setState({ sheet: false }),
+      draft: d, onAmt: e => setDraft({ amt: e.target.value.replace(/[^0-9]/g, '') }), onNote: e => setDraft({ note: e.target.value }),
+      expCats: EXP_CATS.map(k => ({ label: k, bg: d.cat === k ? 'var(--color-accent-2-600)' : 'var(--color-surface)', fg: d.cat === k ? 'var(--color-bg)' : 'var(--color-text)', pick: () => setDraft({ cat: k }) })),
+      toggleDrawer: () => setDraft({ drawer: !d.drawer }), sw: { bg: d.drawer ? 'var(--color-accent-2-600)' : 'var(--color-neutral-400)', jc: d.drawer ? 'flex-end' : 'flex-start' },
+      saveDisabled: !amtN, saveOp: amtN ? 1 : .45,
+      saveExpense: () => { if (!amtN) return; this.setState(st => ({ sheet: false, expenses: [...st.expenses, { time: now(), cat: d.cat, note: d.note.trim() || d.cat, amt: amtN, drawer: d.drawer }] })); this.flash('Expense added · ' + fmt(amtN)); },
+      drawerRows, bankExpF: fmt(c.allExp - c.cashExp), startCount: () => this.startCount(), resetCount: () => this.setState({ counts: {} }),
+      denoms, digitalRows, dv, v, reasons, floats, depositF: fmt(c.counted - keep), closeDisabled: needReason, closeOp: needReason ? .45 : 1,
+      closeLabel: needReason ? 'Pick a reason to close' : 'Close day', confirmClose,
+      closedDepositF: cl ? fmt(cl.deposit) : '', closedKeepF: cl ? fmt(cl.keep) : '', summary,
+      toast: s.toast, ledger, outTotalF: fmt(c.allExp + sum(s.pos.filter(o => o.paidAt).map(o => o.total))),
+      dueCount: s.pos.filter(o => o.status === 'Ordered').length,
+      storeName: s.storeName, onStoreName: e => this.setState({ storeName: e.target.value }),
+      itemCount: s.items.length,
+      itemList: s.items.map(p => ({ ...p, priceF: fmt(p.price), stockN: s.stock[p.id] ?? 0, edit: () => this.setState({ itemSheet: true, itemDraft: { id: p.id, name: p.name, price: String(p.price), cat: p.cat, stock: String(s.stock[p.id] ?? 0) } }) })),
+      addItem: () => this.setState({ itemSheet: true, itemDraft: { id: null, name: '', price: '', cat: catNames[0] || 'General', stock: '' } }),
+      itemSheet: s.itemSheet, itemDraft: s.itemDraft, itemTitle: s.itemDraft.id ? 'Edit item' : 'Add item', isEditItem: !!s.itemDraft.id,
+      closeItem: () => this.setState({ itemSheet: false }),
+      onItemName: e => this.setState(st => ({ itemDraft: { ...st.itemDraft, name: e.target.value } })),
+      onItemPrice: e => this.setState(st => ({ itemDraft: { ...st.itemDraft, price: e.target.value.replace(/[^0-9]/g, '') } })),
+      onItemStock: e => this.setState(st => ({ itemDraft: { ...st.itemDraft, stock: e.target.value.replace(/[^0-9]/g, '') } })),
+      onItemCat: e => this.setState(st => ({ itemDraft: { ...st.itemDraft, cat: e.target.value } })),
+      itemCats: catNames.map(k => ({ label: k, bg: s.itemDraft.cat === k ? 'var(--color-accent-2-600)' : 'var(--color-surface)', fg: s.itemDraft.cat === k ? 'var(--color-bg)' : 'var(--color-text)', pick: () => this.setState(st => ({ itemDraft: { ...st.itemDraft, cat: k } })) })),
+      itemSaveOk: !!(s.itemDraft.name.trim() && Number(s.itemDraft.price)), itemSaveOp: (s.itemDraft.name.trim() && Number(s.itemDraft.price)) ? 1 : .45, itemSaveDisabled: !(s.itemDraft.name.trim() && Number(s.itemDraft.price)),
+      saveItem: () => { const d = s.itemDraft, name = d.name.trim(), price = Number(d.price); if (!name || !price) return; const cat = d.cat.trim() || 'General', stock = Number(d.stock) || 0;
+        if (d.id) this.setState(st => ({ itemSheet: false, items: st.items.map(p => p.id === d.id ? { ...p, name, price, cat, ini: mkIni(name) } : p), stock: { ...st.stock, [d.id]: stock } }));
+        else { const id = 'p' + Date.now(); this.setState(st => ({ itemSheet: false, items: [...st.items, { id, name, price, cat, ini: mkIni(name), tone: T[st.items.length % T.length] }], stock: { ...st.stock, [id]: stock } })); }
+        this.flash((d.id ? 'Updated · ' : 'Added · ') + name); },
+      deleteItem: () => { const id = s.itemDraft.id; this.setState(st => { const cart = { ...st.cart }; delete cart[id]; return { itemSheet: false, items: st.items.filter(p => p.id !== id), cart }; }); this.flash('Item removed'); },
+      resetDemo: () => { try { localStorage.removeItem(LS); } catch (e) {} this.setState({ storeName: 'Rehmat General Store', items: PRODUCTS, stock: Object.fromEntries(PRODUCTS.map(p => [p.id, p.stock])), cart: {} }); this.flash('Demo data restored'); },
+      helpSteps: [
+        { n: '1', title: 'Start the day', body: 'Home → tap Opening cash → enter the cash already in the drawer.' },
+        { n: '2', title: 'Make a sale', body: 'Sell tab → tap products (tap again for more qty) → Review → Take payment → choose Cash, Card or Wallet → Complete sale.' },
+        { n: '3', title: 'Purchases', body: 'Purchases tab → open an order → Mark as received when stock arrives → pay by bank or from the drawer (owner only).' },
+        { n: '4', title: 'Expenses', body: 'Expenses tab → Add expense → amount, category, note → switch on “Paid from cash drawer” if cash left the drawer.' },
+        { n: '5', title: 'Close the day', body: 'Close day tab → check expected cash → count notes and coins → if short or over, pick a reason → choose float for tomorrow → Close day.' },
+        { n: '6', title: 'Store & items', body: 'Settings (gear on Home) → change store name, add items, or tap any item to edit price, stock or category.' }
+      ],
+      floatF: fmt(c.float), floatSheet: s.floatSheet, floatDraft: s.floatDraft, canEditFloat: !cl,
+      openFloat: () => { if (!cl) this.setState({ floatSheet: true, floatDraft: String(c.float) }); },
+      closeFloat: () => this.setState({ floatSheet: false }),
+      onFloat: e => this.setState({ floatDraft: e.target.value.replace(/[^0-9]/g, '') }),
+      floatChips: [2000, 5000, 10000, 20000].map(f => ({ label: fmt(f), bg: Number(s.floatDraft) === f ? 'var(--color-accent-2-600)' : 'var(--color-surface)', fg: Number(s.floatDraft) === f ? 'var(--color-bg)' : 'var(--color-text)', pick: () => this.setState({ floatDraft: String(f) }) })),
+      saveFloat: () => { const f = Number(s.floatDraft) || 0; this.setState({ float: f, floatSheet: false }); this.flash('Opening cash set · ' + fmt(f)); }
+    };
+  }
+}
+</script>
+</body>
+</html>
