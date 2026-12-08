@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.example.shopmanager',
+  appId: 'com.rehmat.shopmanager',
   appName: 'Shop Manager',
   webDir: 'dist',
   backgroundColor: '#f5ead8',

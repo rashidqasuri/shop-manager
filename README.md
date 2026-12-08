@@ -12,7 +12,15 @@ npm run dev        # http://localhost:5173 (use the browser's phone view)
 npm run build      # type-check + production build into dist/
 ```
 
-## Make the Android app (APK)
+## Get the APK without Android Studio
+
+GitHub builds it automatically on every push to `main` (`.github/workflows/android-apk.yml`).
+Open the repo on GitHub → **Actions** → latest **Build Android APK** run → **Artifacts** → download **ShopManager-apk** (a zip with `ShopManager.apk` inside).
+To build without a code change: Actions → Build Android APK → **Run workflow**.
+
+Every build is signed with the same debug key (`ci/debug.keystore`), so a new APK installs over the old one and keeps the shop's data. This key is for installing on your own phones only; the Play Store needs a separate release key.
+
+## Make the Android app (APK) with Android Studio
 
 Needs **Node.js 24+** and **Android Studio** (it includes the Android SDK and Java).
 

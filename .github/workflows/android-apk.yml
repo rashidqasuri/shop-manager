@@ -1,0 +1,55 @@
+# Builds an installable Android APK on GitHub's servers (no Android Studio needed).
+# Runs on every push to main, or by hand: Actions tab → "Build Android APK" → Run workflow.
+# Download: open the finished run → Artifacts → "ShopManager-apk".
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install and build the web app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Create the Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      # Same signing key on every build, so a new APK installs over the old one
+      # and the shop's saved data on the phone is kept.
+      - name: Use the project's fixed debug key
+        run: |
+          mkdir -p ~/.android
+          cp ci/debug.keystore ~/.android/debug.keystore
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          mv app/build/outputs/apk/debug/app-debug.apk ../ShopManager.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShopManager-apk
+          path: ShopManager.apk
+          retention-days: 30
